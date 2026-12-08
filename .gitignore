@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets & local env
+.env
+.env.local
+*.key
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Blind evaluation mapping (keep secret until all raters finish scoring!)
+analysis/blind_mapping.json

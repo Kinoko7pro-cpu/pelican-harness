@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "deepseek-flash__oneshot__pelican__s2",
+  "model": "deepseek-flash",
+  "condition": "oneshot",
+  "task_id": "main_pelican",
+  "seed": 2,
+  "budget_calls": 1,
+  "rounds": [
+    {
+      "round_idx": 1,
+      "prompt_tokens": 130,
+      "completion_tokens": 47015,
+      "total_tokens": 47145,
+      "api_latency_sec": 164.33935660000134,
+      "estimated_cost_usd": 0.056457,
+      "html_path": "round_1/index.html",
+      "eval_path": "round_1/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    }
+  ],
+  "summary": {
+    "total_calls": 1,
+    "total_tokens": 47145,
+    "total_cost_usd": 0.056457,
+    "total_wall_clock_sec": 294.0405821000022,
+    "final_round": 1,
+    "final_launch_success": true,
+    "final_interaction_rate": 1.0
+  }
+}

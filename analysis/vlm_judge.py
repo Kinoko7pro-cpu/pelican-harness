@@ -126,18 +126,31 @@ def _call_gemini(
     api_key: str,
     base_url: str,
 ) -> str:
-    url = (
-        f"{base_url.rstrip('/')}/v1beta/models/{model}:generateContent"
-        f"?key={api_key}"
-    )
+    # Auto-route Vertex AI Express keys (prefix "AQ.") to aiplatform.googleapis.com
+    if api_key.startswith("AQ.") and "generativelanguage.googleapis.com" in base_url:
+        url = (
+            f"https://aiplatform.googleapis.com/v1/publishers/google/models/{model}:generateContent"
+            f"?key={api_key}"
+        )
+    elif "aiplatform.googleapis.com" in base_url:
+        url = (
+            f"{base_url.rstrip('/')}/v1/publishers/google/models/{model}:generateContent"
+            f"?key={api_key}"
+        )
+    else:
+        url = (
+            f"{base_url.rstrip('/')}/v1beta/models/{model}:generateContent"
+            f"?key={api_key}"
+        )
     headers = {"Content-Type": "application/json"}
     payload = {
         "contents": [
             {
+                "role": "user",
                 "parts": [
                     {"text": prompt},
-                    {"inline_data": {"mime_type": "image/png", "data": img_b64}},
-                ]
+                    {"inlineData": {"mimeType": "image/png", "data": img_b64}},
+                ],
             }
         ],
         "generationConfig": {

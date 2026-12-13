@@ -1,0 +1,737 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T09:22:00Z",
+  "total_experiments": 24,
+  "main_results": [
+    {
+      "model": "deepseek-flash",
+      "condition": "oneshot",
+      "n": 2,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 2,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "rubric_mean": {
+        "recognizability": 2.0,
+        "vehicle_structure": 1.8333333333333335,
+        "coordination": 1.5,
+        "visual_quality": 1.6666666666666667,
+        "total": 7.0
+      },
+      "rubric_std": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.23570226039551578,
+        "coordination": 0.7071067811865476,
+        "visual_quality": 0.0,
+        "total": 0.9428090415820638
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 1.0,
+      "avg_tokens": 45043.0,
+      "avg_cost_usd": 0.0539346,
+      "cost_per_success_usd": 0.0539346,
+      "avg_wall_clock_sec": 248.06421625000075
+    },
+    {
+      "model": "deepseek-flash",
+      "condition": "independent_b3",
+      "n": 2,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 2,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "rubric_mean": {
+        "recognizability": 1.8333333333333335,
+        "vehicle_structure": 2.0,
+        "coordination": 2.0,
+        "visual_quality": 1.5,
+        "total": 7.333333333333334
+      },
+      "rubric_std": {
+        "recognizability": 0.23570226039551578,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.23570226039551595,
+        "total": 0.4714045207910319
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 3.0,
+      "avg_tokens": 158143.5,
+      "avg_cost_usd": 0.18942119999999998,
+      "cost_per_success_usd": 0.18942119999999998,
+      "avg_wall_clock_sec": 3524.1813157500037
+    },
+    {
+      "model": "deepseek-flash",
+      "condition": "repair_err_only",
+      "n": 2,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 0.5,
+      "launches": 1,
+      "animating_rate": 0.5,
+      "interaction_rate_mean": 0.5,
+      "rubric_mean": {
+        "recognizability": 1.0,
+        "vehicle_structure": 1.0,
+        "coordination": 1.0,
+        "visual_quality": 1.0,
+        "total": 4.0
+      },
+      "rubric_std": {
+        "recognizability": 1.4142135623730951,
+        "vehicle_structure": 1.4142135623730951,
+        "coordination": 1.4142135623730951,
+        "visual_quality": 1.4142135623730951,
+        "total": 5.656854249492381
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 3.0,
+      "avg_tokens": 105404.0,
+      "avg_cost_usd": 0.069283029,
+      "cost_per_success_usd": 0.138566058,
+      "avg_wall_clock_sec": 1818.6086245000042
+    },
+    {
+      "model": "deepseek-flash",
+      "condition": "repair_visual",
+      "n": 2,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 2,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "rubric_mean": {
+        "recognizability": 2.0,
+        "vehicle_structure": 1.6666666666666667,
+        "coordination": 1.6666666666666667,
+        "visual_quality": 1.3333333333333335,
+        "total": 6.666666666666666
+      },
+      "rubric_std": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.47140452079103173,
+        "total": 0.4714045207910319
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 3.0,
+      "avg_tokens": 154141.5,
+      "avg_cost_usd": 0.12783069,
+      "cost_per_success_usd": 0.12783069,
+      "avg_wall_clock_sec": 1359.1024003500033
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "oneshot",
+      "n": 2,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 0.5,
+      "launches": 1,
+      "animating_rate": 0.5,
+      "interaction_rate_mean": 0.5,
+      "rubric_mean": {
+        "recognizability": 0.16666666666666666,
+        "vehicle_structure": 0.16666666666666666,
+        "coordination": 0.0,
+        "visual_quality": 0.3333333333333333,
+        "total": 0.6666666666666666
+      },
+      "rubric_std": {
+        "recognizability": 0.23570226039551584,
+        "vehicle_structure": 0.23570226039551584,
+        "coordination": 0.0,
+        "visual_quality": 0.4714045207910317,
+        "total": 0.9428090415820634
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 1.0,
+      "avg_tokens": 6058.0,
+      "avg_cost_usd": 0.029878000000000002,
+      "cost_per_success_usd": 0.059756000000000004,
+      "avg_wall_clock_sec": 214.55327258399996
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "independent_b3",
+      "n": 2,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 2,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "rubric_mean": {
+        "recognizability": 0.8333333333333333,
+        "vehicle_structure": 1.1666666666666665,
+        "coordination": 0.5,
+        "visual_quality": 0.8333333333333333,
+        "total": 3.333333333333333
+      },
+      "rubric_std": {
+        "recognizability": 0.23570226039551587,
+        "vehicle_structure": 0.23570226039551578,
+        "coordination": 0.23570226039551584,
+        "visual_quality": 0.23570226039551587,
+        "total": 0.47140452079103157
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 3.0,
+      "avg_tokens": 17440.5,
+      "avg_cost_usd": 0.0859665,
+      "cost_per_success_usd": 0.0859665,
+      "avg_wall_clock_sec": 605.307280854
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "repair_err_only",
+      "n": 2,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 2,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 0.875,
+      "rubric_mean": {
+        "recognizability": 0.8333333333333333,
+        "vehicle_structure": 1.1666666666666667,
+        "coordination": 0.6666666666666666,
+        "visual_quality": 0.6666666666666666,
+        "total": 3.333333333333333
+      },
+      "rubric_std": {
+        "recognizability": 0.7071067811865475,
+        "vehicle_structure": 0.7071067811865476,
+        "coordination": 0.9428090415820634,
+        "visual_quality": 0.4714045207910317,
+        "total": 2.82842712474619
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 3.0,
+      "avg_tokens": 28345.0,
+      "avg_cost_usd": 0.09834899999999999,
+      "cost_per_success_usd": 0.09834899999999999,
+      "avg_wall_clock_sec": 570.8225790209999
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "repair_visual",
+      "n": 2,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 2,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 0.625,
+      "rubric_mean": {
+        "recognizability": 1.0,
+        "vehicle_structure": 0.6666666666666666,
+        "coordination": 0.5,
+        "visual_quality": 1.0,
+        "total": 3.1666666666666665
+      },
+      "rubric_std": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.23570226039551584,
+        "visual_quality": 0.4714045207910317,
+        "total": 0.7071067811865476
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 3.0,
+      "avg_tokens": 26122.5,
+      "avg_cost_usd": 0.0857877,
+      "cost_per_success_usd": 0.0857877,
+      "avg_wall_clock_sec": 617.3407136874996
+    }
+  ],
+  "heldout_results": [
+    {
+      "task_id": "heldout_bear_tricycle",
+      "model": "deepseek-flash",
+      "condition": "oneshot",
+      "n": 1,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 1,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "rubric_mean": {
+        "recognizability": 1.3333333333333333,
+        "vehicle_structure": 1.3333333333333333,
+        "coordination": 0.6666666666666666,
+        "visual_quality": 1.0,
+        "total": 4.333333333333333
+      },
+      "rubric_std": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.0,
+        "total": 0.0
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 1.0,
+      "avg_tokens": 54974.0,
+      "avg_cost_usd": 0.032925449999999995,
+      "cost_per_success_usd": 0.032925449999999995,
+      "avg_wall_clock_sec": 820.3990667000035
+    },
+    {
+      "task_id": "heldout_bear_tricycle",
+      "model": "deepseek-flash",
+      "condition": "repair_visual",
+      "n": 1,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 1,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "rubric_mean": {
+        "recognizability": 1.6666666666666667,
+        "vehicle_structure": 1.6666666666666667,
+        "coordination": 1.3333333333333333,
+        "visual_quality": 1.3333333333333333,
+        "total": 6.0
+      },
+      "rubric_std": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.0,
+        "total": 0.0
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 3.0,
+      "avg_tokens": 149439.0,
+      "avg_cost_usd": 0.07746336,
+      "cost_per_success_usd": 0.07746336,
+      "avg_wall_clock_sec": 1444.6124494999967
+    },
+    {
+      "task_id": "heldout_bear_tricycle",
+      "model": "gpt-6.1-terra",
+      "condition": "oneshot",
+      "n": 1,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 0.0,
+      "launches": 0,
+      "animating_rate": 0.0,
+      "interaction_rate_mean": 0.0,
+      "rubric_mean": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.0,
+        "total": 0.0
+      },
+      "rubric_std": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.0,
+        "total": 0.0
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 1.0,
+      "avg_tokens": 5506.0,
+      "avg_cost_usd": 0.027114,
+      "cost_per_success_usd": null,
+      "avg_wall_clock_sec": 190.98029716700057
+    },
+    {
+      "task_id": "heldout_bear_tricycle",
+      "model": "gpt-6.1-terra",
+      "condition": "repair_visual",
+      "n": 1,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 1,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "rubric_mean": {
+        "recognizability": 1.6666666666666667,
+        "vehicle_structure": 2.0,
+        "coordination": 1.0,
+        "visual_quality": 1.3333333333333333,
+        "total": 6.0
+      },
+      "rubric_std": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.0,
+        "total": 0.0
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 3.0,
+      "avg_tokens": 31483.0,
+      "avg_cost_usd": 0.0984286,
+      "cost_per_success_usd": 0.0984286,
+      "avg_wall_clock_sec": 606.3589225840005
+    },
+    {
+      "task_id": "heldout_penguin_scooter",
+      "model": "deepseek-flash",
+      "condition": "oneshot",
+      "n": 1,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 0.0,
+      "launches": 0,
+      "animating_rate": 0.0,
+      "interaction_rate_mean": 0.0,
+      "rubric_mean": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.0,
+        "total": 0.0
+      },
+      "rubric_std": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.0,
+        "total": 0.0
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 1.0,
+      "avg_tokens": 65671.0,
+      "avg_cost_usd": 0.0786837,
+      "cost_per_success_usd": null,
+      "avg_wall_clock_sec": 418.5005180999942
+    },
+    {
+      "task_id": "heldout_penguin_scooter",
+      "model": "deepseek-flash",
+      "condition": "repair_visual",
+      "n": 1,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 1,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "rubric_mean": {
+        "recognizability": 1.0,
+        "vehicle_structure": 1.3333333333333333,
+        "coordination": 1.3333333333333333,
+        "visual_quality": 1.0,
+        "total": 4.666666666666667
+      },
+      "rubric_std": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.0,
+        "total": 0.0
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 3.0,
+      "avg_tokens": 134654.0,
+      "avg_cost_usd": 0.111561438,
+      "cost_per_success_usd": 0.111561438,
+      "avg_wall_clock_sec": 2735.082292799998
+    },
+    {
+      "task_id": "heldout_penguin_scooter",
+      "model": "gpt-6.1-terra",
+      "condition": "oneshot",
+      "n": 1,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 1,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 0.75,
+      "rubric_mean": {
+        "recognizability": 1.0,
+        "vehicle_structure": 0.3333333333333333,
+        "coordination": 0.3333333333333333,
+        "visual_quality": 0.6666666666666666,
+        "total": 2.3333333333333335
+      },
+      "rubric_std": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.0,
+        "total": 0.0
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 1.0,
+      "avg_tokens": 6406.0,
+      "avg_cost_usd": 0.031602,
+      "cost_per_success_usd": 0.031602,
+      "avg_wall_clock_sec": 223.00911929199992
+    },
+    {
+      "task_id": "heldout_penguin_scooter",
+      "model": "gpt-6.1-terra",
+      "condition": "repair_visual",
+      "n": 1,
+      "static_valid_rate": 1.0,
+      "launch_success_rate": 1.0,
+      "launches": 1,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "rubric_mean": {
+        "recognizability": 1.3333333333333333,
+        "vehicle_structure": 1.3333333333333333,
+        "coordination": 1.3333333333333333,
+        "visual_quality": 1.0,
+        "total": 5.0
+      },
+      "rubric_std": {
+        "recognizability": 0.0,
+        "vehicle_structure": 0.0,
+        "coordination": 0.0,
+        "visual_quality": 0.0,
+        "total": 0.0
+      },
+      "vlm_total_mean": null,
+      "avg_calls": 3.0,
+      "avg_tokens": 27988.0,
+      "avg_cost_usd": 0.0878168,
+      "cost_per_success_usd": 0.0878168,
+      "avg_wall_clock_sec": 604.2975388329996
+    }
+  ],
+  "round_progression": [
+    {
+      "model": "deepseek-flash",
+      "condition": "independent_b3",
+      "round_idx": 1,
+      "n": 2,
+      "launch_success_rate": 1.0,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "deepseek-flash",
+      "condition": "independent_b3",
+      "round_idx": 2,
+      "n": 2,
+      "launch_success_rate": 0.5,
+      "animating_rate": 0.5,
+      "interaction_rate_mean": 0.5,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "deepseek-flash",
+      "condition": "independent_b3",
+      "round_idx": 3,
+      "n": 2,
+      "launch_success_rate": 1.0,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "deepseek-flash",
+      "condition": "repair_err_only",
+      "round_idx": 1,
+      "n": 2,
+      "launch_success_rate": 1.0,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "deepseek-flash",
+      "condition": "repair_err_only",
+      "round_idx": 2,
+      "n": 2,
+      "launch_success_rate": 1.0,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 0.5,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "deepseek-flash",
+      "condition": "repair_err_only",
+      "round_idx": 3,
+      "n": 2,
+      "launch_success_rate": 0.5,
+      "animating_rate": 0.5,
+      "interaction_rate_mean": 0.5,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "deepseek-flash",
+      "condition": "repair_visual",
+      "round_idx": 1,
+      "n": 4,
+      "launch_success_rate": 1.0,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 0.9375,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "deepseek-flash",
+      "condition": "repair_visual",
+      "round_idx": 2,
+      "n": 4,
+      "launch_success_rate": 0.75,
+      "animating_rate": 0.75,
+      "interaction_rate_mean": 0.6875,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "deepseek-flash",
+      "condition": "repair_visual",
+      "round_idx": 3,
+      "n": 4,
+      "launch_success_rate": 1.0,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "independent_b3",
+      "round_idx": 1,
+      "n": 2,
+      "launch_success_rate": 0.5,
+      "animating_rate": 0.5,
+      "interaction_rate_mean": 0.5,
+      "avg_errors": 0.5
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "independent_b3",
+      "round_idx": 2,
+      "n": 2,
+      "launch_success_rate": 0.0,
+      "animating_rate": 0.0,
+      "interaction_rate_mean": 0.0,
+      "avg_errors": 1.0
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "independent_b3",
+      "round_idx": 3,
+      "n": 2,
+      "launch_success_rate": 1.0,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 1.0,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "repair_err_only",
+      "round_idx": 1,
+      "n": 2,
+      "launch_success_rate": 0.5,
+      "animating_rate": 0.5,
+      "interaction_rate_mean": 0.5,
+      "avg_errors": 0.5
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "repair_err_only",
+      "round_idx": 2,
+      "n": 2,
+      "launch_success_rate": 1.0,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 0.5,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "repair_err_only",
+      "round_idx": 3,
+      "n": 2,
+      "launch_success_rate": 1.0,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 0.875,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "repair_visual",
+      "round_idx": 1,
+      "n": 4,
+      "launch_success_rate": 0.75,
+      "animating_rate": 0.75,
+      "interaction_rate_mean": 0.5,
+      "avg_errors": 0.25
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "repair_visual",
+      "round_idx": 2,
+      "n": 4,
+      "launch_success_rate": 1.0,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 0.8125,
+      "avg_errors": 0.0
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "repair_visual",
+      "round_idx": 3,
+      "n": 4,
+      "launch_success_rate": 1.0,
+      "animating_rate": 1.0,
+      "interaction_rate_mean": 0.8125,
+      "avg_errors": 0.0
+    }
+  ],
+  "inter_rater_reliability": {
+    "n_raters": 3,
+    "raters": [
+      "226010489",
+      "226040178",
+      "226040180"
+    ],
+    "n_items_total": 24,
+    "n_items_multi_rated": 24,
+    "dimensions": {
+      "recognizability": {
+        "n_items": 24,
+        "n_pairs": 72,
+        "exact_agreement": 0.75,
+        "within_1_agreement": 1.0,
+        "pairwise_mad": 0.25,
+        "mean_abs_dev_from_item_mean": 0.1666666666666667,
+        "krippendorff_alpha": 0.7806378175696358
+      },
+      "vehicle_structure": {
+        "n_items": 24,
+        "n_pairs": 72,
+        "exact_agreement": 0.6111111111111112,
+        "within_1_agreement": 0.9722222222222222,
+        "pairwise_mad": 0.4166666666666667,
+        "mean_abs_dev_from_item_mean": 0.27777777777777785,
+        "krippendorff_alpha": 0.6367282254782256
+      },
+      "coordination": {
+        "n_items": 24,
+        "n_pairs": 72,
+        "exact_agreement": 0.5833333333333334,
+        "within_1_agreement": 0.9722222222222222,
+        "pairwise_mad": 0.4444444444444444,
+        "mean_abs_dev_from_item_mean": 0.27777777777777785,
+        "krippendorff_alpha": 0.6484354258499265
+      },
+      "visual_quality": {
+        "n_items": 24,
+        "n_pairs": 72,
+        "exact_agreement": 0.6388888888888888,
+        "within_1_agreement": 1.0,
+        "pairwise_mad": 0.3611111111111111,
+        "mean_abs_dev_from_item_mean": 0.2407407407407408,
+        "krippendorff_alpha": 0.6158133479039911
+      },
+      "total": {
+        "n_items": 24,
+        "n_pairs": 72,
+        "exact_agreement": 0.4305555555555556,
+        "within_1_agreement": 0.75,
+        "pairwise_mad": 0.9722222222222222,
+        "mean_abs_dev_from_item_mean": 0.6018518518518519,
+        "krippendorff_alpha": 0.8652011914343753
+      }
+    }
+  },
+  "vlm_human_correlation": null
+}

@@ -1,0 +1,354 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pelican Bicycle Ride</title>
+<style>
+  html, body {
+    margin: 0;
+    overflow: hidden;
+    background: #9dd7ed;
+    font-family: system-ui, sans-serif;
+  }
+  #ui {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 10;
+    color: white;
+    background: rgba(15, 25, 40, .72);
+    padding: 14px 16px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 30px rgba(0,0,0,.2);
+    user-select: none;
+  }
+  #ui strong { display:block; margin-bottom:8px; letter-spacing:.04em; }
+  #ui button, #ui input {
+    accent-color: #ffcb55;
+  }
+  #ui button {
+    color:#182335;
+    background:#ffd36a;
+    border:0;
+    padding:7px 10px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:700;
+  }
+  #ui label { font-size: 13px; }
+  #hint {
+    margin-top: 8px;
+    font-size: 12px;
+    opacity: .75;
+  }
+</style>
+</head>
+<body>
+<div id="ui">
+  <strong>PELICAN EXPRESS</strong>
+  <label>Speed <input id="speed" type="range" min="0" max="2" step=".01" value=".8"></label>
+  <button id="pause">Pause</button>
+  <button id="reset">Reset</button>
+  <div id="hint">Drag to orbit · Wheel to zoom · Space to pause</div>
+</div>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js";
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bd8ee);
+scene.fog = new THREE.Fog(0x9bd8ee, 24, 105);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, .1, 300);
+camera.position.set(5, 4.2, 8);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.5, 0);
+controls.enableDamping = true;
+controls.minDistance = 4;
+controls.maxDistance = 16;
+controls.maxPolarAngle = Math.PI * .48;
+
+const hemi = new THREE.HemisphereLight(0xdff7ff, 0x60704d, 2.2);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfff1c7, 3.4);
+sun.position.set(-8, 14, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -30;
+sun.shadow.camera.right = 30;
+sun.shadow.camera.top = 25;
+sun.shadow.camera.bottom = -8;
+scene.add(sun);
+
+const MAT = {
+  black: new THREE.MeshStandardMaterial({color:0x18212c, roughness:.72}),
+  rubber: new THREE.MeshStandardMaterial({color:0x15191c, roughness:.9}),
+  metal: new THREE.MeshStandardMaterial({color:0xb9c8cf, metalness:.8, roughness:.25}),
+  red: new THREE.MeshStandardMaterial({color:0xd94d3f, roughness:.45}),
+  orange: new THREE.MeshStandardMaterial({color:0xf19a3d, roughness:.55}),
+  white: new THREE.MeshStandardMaterial({color:0xf5f2df, roughness:.85}),
+  feather: new THREE.MeshStandardMaterial({color:0xd9e4df, roughness:.9}),
+  darkFeather: new THREE.MeshStandardMaterial({color:0x9eafa9, roughness:.9}),
+  eye: new THREE.MeshStandardMaterial({color:0x111111, roughness:.3}),
+  road: new THREE.MeshStandardMaterial({color:0x4a5660, roughness:1}),
+  grass: new THREE.MeshStandardMaterial({color:0x789d5a, roughness:1}),
+  cream: new THREE.MeshStandardMaterial({color:0xf9d778, roughness:.7})
+};
+
+function mesh(geometry, material, parent=scene) {
+  const m = new THREE.Mesh(geometry, material);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function sphere(parent, p, scale, material, detail=24) {
+  const m = mesh(new THREE.SphereGeometry(1, detail, Math.max(12, detail/2)), material, parent);
+  m.position.set(...p); m.scale.set(...scale);
+  return m;
+}
+function cylBetween(parent, a, b, radius, material, radial=12) {
+  const v = new THREE.Vector3().subVectors(b,a);
+  const m = mesh(new THREE.CylinderGeometry(radius, radius, v.length(), radial), material, parent);
+  m.position.copy(new THREE.Vector3().addVectors(a,b).multiplyScalar(.5));
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), v.normalize());
+  return m;
+}
+function box(parent, p, scale, material) {
+  const m = mesh(new THREE.BoxGeometry(1,1,1), material, parent);
+  m.position.set(...p); m.scale.set(...scale);
+  return m;
+}
+
+/* Environment */
+const ground = box(scene, [35,-.18,0], [190,.35,32], MAT.grass);
+const road = box(scene, [35,.015,0], [190,.08,5.2], MAT.road);
+for (let x=-55; x<130; x+=5) {
+  box(scene, [x,.07,0], [2.4,.035,.13], MAT.cream);
+}
+for (let x=-48; x<125; x+=8) {
+  for (const z of [-7,-9,7,9]) {
+    const tree = new THREE.Group();
+    tree.position.set(x + (z%3)*.3, 0, z);
+    cylBetween(tree, new THREE.Vector3(0,0,0), new THREE.Vector3(0,1.7,0), .12, MAT.black, 8);
+    sphere(tree, [0,2.05,0], [.85,1.15,.85], new THREE.MeshStandardMaterial({
+      color: z<0 ? 0x477f4c : 0x5d9153, roughness:1
+    }), 12);
+    scene.add(tree);
+  }
+}
+for (let x=-35; x<125; x+=22) {
+  const cloud = new THREE.Group();
+  cloud.position.set(x, 8 + (x%3)*.35, -9);
+  sphere(cloud, [0,0,0], [1.8,.65,.6], new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.68}));
+  sphere(cloud, [1.3,.12,0], [1.2,.55,.5], new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.68}));
+  sphere(cloud, [-1.3,.04,0], [1.15,.48,.45], new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.68}));
+  scene.add(cloud);
+}
+
+/* Bicycle */
+const bike = new THREE.Group();
+scene.add(bike);
+
+const wheelRadius = .62;
+const wheelZ = [-.66,.66];
+const wheels = [];
+for (const z of wheelZ) {
+  const wg = new THREE.Group();
+  wg.position.set(z > 0 ? 1.02 : -1.02, .72, 0);
+  const tire = mesh(new THREE.TorusGeometry(wheelRadius,.105,14,32), MAT.rubber, wg);
+  const hub = mesh(new THREE.CylinderGeometry(.09,.09,.18,16), MAT.metal, wg);
+  hub.rotation.x = Math.PI/2;
+  for (let i=0;i<12;i++) {
+    const a = i*Math.PI/6;
+    const spoke = cylBetween(wg, new THREE.Vector3(0,0,0), new THREE.Vector3(Math.cos(a)*wheelRadius,Math.sin(a)*wheelRadius,0), .012, MAT.metal, 5);
+    spoke.castShadow = false;
+  }
+  wheels.push(wg);
+  bike.add(wg);
+}
+function tube(a,b,r=.055,material=MAT.red) {
+  return cylBetween(bike, new THREE.Vector3(a[0],a[1],a[2]||0), new THREE.Vector3(b[0],b[1],b[2]||0), r, material, 10);
+}
+tube([-1.02,.72],[0,.72]);
+tube([0,.72],[1.02,.72]);
+tube([0,.72],[-.25,1.42]);
+tube([-1.02,.72],[-.25,1.42]);
+tube([-.25,1.42],[.12,1.42],.045,MAT.metal);
+tube([1.02,.72],[.92,1.63],.045,MAT.metal);
+tube([.92,1.63],[.65,1.63],.045,MAT.black);
+tube([-.25,1.42],[-.25,1.72],.045,MAT.metal);
+const seat = box(bike, [-.25,1.76,0], [.42,.09,.25], MAT.black);
+seat.rotation.z = -.04;
+
+const crank = new THREE.Group();
+crank.position.set(0,.72,0);
+bike.add(crank);
+const crankAxle = mesh(new THREE.CylinderGeometry(.1,.1,.24,16), MAT.metal, crank);
+crankAxle.rotation.x = Math.PI/2;
+const arm1 = box(crank,[0,.16,0],[.055,.36,.055],MAT.metal);
+const arm2 = box(crank,[0,-.16,0],[.055,.36,.055],MAT.metal);
+arm2.rotation.z = Math.PI;
+const pedal1 = box(crank,[.16,.28,.09],[.22,.045,.1],MAT.black);
+const pedal2 = box(crank,[-.16,-.28,-.09],[.22,.045,.1],MAT.black);
+
+/* Pelican rider */
+const rider = new THREE.Group();
+rider.position.set(-.22,0,0);
+bike.add(rider);
+
+const torso = sphere(rider,[0,2.35,0],[.62,.78,.42],MAT.white);
+torso.rotation.z = -.12;
+sphere(rider,[.13,2.86,0],[.43,.43,.4],MAT.white);
+sphere(rider,[.2,2.95,.34],[.065,.065,.065],MAT.eye,12);
+sphere(rider,[.2,2.95,-.34],[.065,.065,.065],MAT.eye,12);
+
+const beak = box(rider,[.68,2.79,0],[.72,.18,.28],MAT.orange);
+beak.rotation.z = -.1;
+const beakTip = box(rider,[1.03,2.75,0],[.22,.11,.23],MAT.orange);
+beakTip.rotation.z = -.1;
+const pouch = sphere(rider,[.58,2.62,0],[.42,.32,.3],MAT.orange);
+pouch.scale.y = .55;
+
+const wing = sphere(rider,[-.18,2.35,.4],[.63,.22,.48],MAT.darkFeather);
+wing.rotation.z = -.35;
+const wing2 = sphere(rider,[-.2,2.35,-.4],[.63,.22,.48],MAT.darkFeather);
+wing2.rotation.z = -.35;
+
+const hipL = new THREE.Vector3(-.08,1.95,.22);
+const hipR = new THREE.Vector3(-.08,1.95,-.22);
+const legParts = [];
+for (const z of [.22,-.22]) {
+  const thigh = cylBetween(rider,[hipL.x,hipL.y,z],[0,1.42,z],.085,MAT.orange,10);
+  const shin = cylBetween(rider,[0,1.42,z],[0,.95,z],.065,MAT.orange,10);
+  const foot = box(rider,[.12,.91,z],[.28,.09,.13],MAT.orange);
+  legParts.push({thigh,shin,foot,z});
+}
+
+/* Decorative scarf */
+const scarf = new THREE.Group();
+rider.add(scarf);
+box(scarf,[.05,2.63,.01],[.55,.1,.07],MAT.red).rotation.z=-.25;
+const tailScarf = box(scarf,[-.45,2.5,.02],[.65,.08,.06],MAT.red);
+tailScarf.rotation.z=-.5;
+
+/* Animation */
+let running = true;
+let speed = .8;
+let distance = 0;
+let phase = 0;
+let previousBikeX = 0;
+const clock = new THREE.Clock();
+
+function updateLimb(part, hip, target, knee) {
+  part.thigh.position.copy(new THREE.Vector3().addVectors(hip,knee).multiplyScalar(.5));
+  part.thigh.scale.y = hip.distanceTo(knee) / 1;
+  part.thigh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), new THREE.Vector3().subVectors(knee,hip).normalize());
+
+  part.shin.position.copy(new THREE.Vector3().addVectors(knee,target).multiplyScalar(.5));
+  part.shin.scale.y = knee.distanceTo(target) / 1;
+  part.shin.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), new THREE.Vector3().subVectors(target,knee).normalize());
+
+  part.foot.position.copy(target);
+  part.foot.rotation.z = Math.atan2(target.y-knee.y,target.x-knee.x);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), .04);
+
+  if (running) {
+    const travel = speed * dt * 2.4;
+    distance += travel;
+    phase += speed * dt * 7.0;
+    bike.position.x = distance;
+
+    for (const w of wheels) w.rotation.z -= travel / wheelRadius;
+    crank.rotation.z = -phase;
+
+    const bob = Math.sin(phase*2) * .025;
+    rider.position.y = bob;
+    rider.rotation.z = Math.sin(phase*2) * .018;
+
+    for (let i=0;i<legParts.length;i++) {
+      const p = phase + (i ? Math.PI : 0);
+      const target = new THREE.Vector3(
+        Math.cos(p)*.23,
+        .72 + Math.sin(p)*.23,
+        legParts[i].z
+      );
+      const hip = i ? hipR : hipL;
+      const knee = new THREE.Vector3(
+        (hip.x+target.x)*.5 + .12*Math.sin(p),
+        1.38 + .12*Math.cos(p),
+        legParts[i].z
+      );
+      updateLimb(legParts[i],hip,target,knee);
+    }
+
+    const dx = bike.position.x - previousBikeX;
+    camera.position.x += dx;
+    controls.target.x += dx;
+    previousBikeX = bike.position.x;
+
+    if (distance > 115) {
+      bike.position.x -= 110;
+      distance -= 110;
+      previousBikeX -= 110;
+      camera.position.x -= 110;
+      controls.target.x -= 110;
+    }
+  }
+
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+
+/* Controls */
+document.querySelector("#speed").addEventListener("input", e => speed = +e.target.value);
+document.querySelector("#pause").addEventListener("click", e => {
+  running = !running;
+  e.target.textContent = running ? "Pause" : "Resume";
+});
+document.querySelector("#reset").addEventListener("click", () => {
+  const shift = -distance;
+  bike.position.x += shift;
+  camera.position.x += shift;
+  controls.target.x += shift;
+  distance = 0;
+  previousBikeX = 0;
+  phase = 0;
+});
+addEventListener("keydown", e => {
+  if (e.code === "Space") {
+    running = !running;
+    document.querySelector("#pause").textContent = running ? "Pause" : "Resume";
+  }
+  if (e.code === "ArrowUp") speed = Math.min(2, speed+.1);
+  if (e.code === "ArrowDown") speed = Math.max(0, speed-.1);
+  document.querySelector("#speed").value = speed;
+});
+addEventListener("resize", () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
+```

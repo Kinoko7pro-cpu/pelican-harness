@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "deepseek-flash__repair_visual__penguin_scooter__s1",
+  "model": "deepseek-flash",
+  "condition": "repair_visual",
+  "task_id": "heldout_penguin_scooter",
+  "seed": 1,
+  "budget_calls": 3,
+  "rounds": [
+    {
+      "round_idx": 1,
+      "prompt_tokens": 135,
+      "completion_tokens": 38000,
+      "total_tokens": 38135,
+      "api_latency_sec": 127.53742050000437,
+      "estimated_cost_usd": 0.0456405,
+      "html_path": "round_1/index.html",
+      "eval_path": "round_1/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    },
+    {
+      "round_idx": 2,
+      "prompt_tokens": 9402,
+      "completion_tokens": 25649,
+      "total_tokens": 35051,
+      "api_latency_sec": 153.66770199999883,
+      "estimated_cost_usd": 0.0335994,
+      "html_path": "round_2/index.html",
+      "eval_path": "round_2/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    },
+    {
+      "round_idx": 3,
+      "prompt_tokens": 9839,
+      "completion_tokens": 51629,
+      "total_tokens": 61468,
+      "api_latency_sec": 317.7856727000035,
+      "estimated_cost_usd": 0.032321538,
+      "html_path": "round_3/index.html",
+      "eval_path": "round_3/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    }
+  ],
+  "summary": {
+    "total_calls": 3,
+    "total_tokens": 134654,
+    "total_cost_usd": 0.111561438,
+    "total_wall_clock_sec": 2735.082292799998,
+    "final_round": 3,
+    "final_launch_success": true,
+    "final_interaction_rate": 1.0
+  }
+}

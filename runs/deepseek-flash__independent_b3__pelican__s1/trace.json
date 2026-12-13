@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "deepseek-flash__independent_b3__pelican__s1",
+  "model": "deepseek-flash",
+  "condition": "independent_b3",
+  "task_id": "main_pelican",
+  "seed": 1,
+  "budget_calls": 3,
+  "rounds": [
+    {
+      "round_idx": 1,
+      "prompt_tokens": 130,
+      "completion_tokens": 49118,
+      "total_tokens": 49248,
+      "api_latency_sec": 312.76546580000286,
+      "estimated_cost_usd": 0.0589806,
+      "html_path": "round_1/index.html",
+      "eval_path": "round_1/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    },
+    {
+      "round_idx": 2,
+      "prompt_tokens": 130,
+      "completion_tokens": 46308,
+      "total_tokens": 46438,
+      "api_latency_sec": 290.5497828000007,
+      "estimated_cost_usd": 0.0556086,
+      "html_path": "round_2/index.html",
+      "eval_path": "round_2/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    },
+    {
+      "round_idx": 3,
+      "prompt_tokens": 130,
+      "completion_tokens": 55123,
+      "total_tokens": 55253,
+      "api_latency_sec": 182.94787279999582,
+      "estimated_cost_usd": 0.06618659999999998,
+      "html_path": "round_3/index.html",
+      "eval_path": "round_3/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    }
+  ],
+  "summary": {
+    "total_calls": 3,
+    "total_tokens": 150939,
+    "total_cost_usd": 0.1807758,
+    "total_wall_clock_sec": 3756.8040327000053,
+    "final_round": 1,
+    "final_launch_success": true,
+    "final_interaction_rate": 1.0
+  }
+}

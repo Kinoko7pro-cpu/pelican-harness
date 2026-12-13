@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "gpt-6.1-terra__oneshot__pelican__s1",
+  "model": "gpt-6.1-terra",
+  "condition": "oneshot",
+  "task_id": "main_pelican",
+  "seed": 1,
+  "budget_calls": 1,
+  "rounds": [
+    {
+      "round_idx": 1,
+      "prompt_tokens": 103,
+      "completion_tokens": 5952,
+      "total_tokens": 6055,
+      "api_latency_sec": 208.52455287499993,
+      "estimated_cost_usd": 0.029863,
+      "html_path": "round_1/index.html",
+      "eval_path": "round_1/eval.json",
+      "launch_success": false,
+      "interaction_success_rate": 0.0
+    }
+  ],
+  "summary": {
+    "total_calls": 1,
+    "total_tokens": 6055,
+    "total_cost_usd": 0.029863,
+    "total_wall_clock_sec": 216.15365025100004,
+    "final_round": 1,
+    "final_launch_success": false,
+    "final_interaction_rate": 0.0
+  }
+}

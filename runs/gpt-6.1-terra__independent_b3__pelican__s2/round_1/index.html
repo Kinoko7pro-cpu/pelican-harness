@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pelican Bicycle Adventure</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #8fc7e8;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+    }
+
+    #controls {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 10;
+      min-width: 210px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 16px;
+      background: rgba(16, 37, 52, .72);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 35px rgba(0,0,0,.18);
+      user-select: none;
+    }
+
+    #controls h1 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      letter-spacing: .04em;
+    }
+
+    #controls p {
+      margin: 7px 0 12px;
+      color: #c9e8f2;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 9px 0;
+      font-size: 12px;
+    }
+
+    input[type="range"] {
+      width: 115px;
+      accent-color: #ffd166;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 11px;
+      color: #173047;
+      background: #ffd166;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #ffe39a;
+    }
+
+    #speedValue {
+      display: inline-block;
+      width: 32px;
+      color: #ffd166;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="controls">
+    <h1>Pelican Bicycle Adventure</h1>
+    <p>Drag to orbit the camera. Scroll to zoom.</p>
+    <div class="row">
+      <label for="speed">Speed</label>
+      <input id="speed" type="range" min="0" max="2.5" step=".05" value="1">
+      <span id="speedValue">1.0</span>
+    </div>
+    <div class="row">
+      <button id="pause">Pause</button>
+      <button id="reset">Reset Camera</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x91cce7);
+    scene.fog = new THREE.Fog(0x91cce7, 18, 46);
+
+    const camera = new THREE.PerspectiveCamera(
+      42,
+      innerWidth / innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(5.3, 3.7, 7.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    document.querySelector("#app").appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.4, 0);
+    controls.enableDamping = true;
+    controls.maxPolarAngle = Math.PI * .48;
+    controls.minDistance = 4;
+    controls.maxDistance = 15;
+
+    const hemi = new THREE.HemisphereLight(0xdff6ff, 0x426342, 2.2);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xfff1ce, 3.6);
+    sun.position.set(-5, 10, 7);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -12;
+    sun.shadow.camera.right = 12;
+    sun.shadow.camera.top = 10;
+    sun.shadow.camera.bottom = -4;
+    scene.add(sun);
+
+    const mat = (color, roughness = .75, metalness = 0) =>
+      new THREE.MeshStandardMaterial({ color, roughness, metalness });
+
+    const white = mat(0xf7f5ec);
+    const feather = mat(0xdde7e2);
+    const darkFeather = mat(0x70828a);
+    const orange = mat(0xe88738);
+    const yellow = mat(0xf5bd3c);
+    const black = mat(0x18272b, .4);
+    const red = mat(0xd94d3e);
+    const blue = mat(0x246d91, .4, .2);
+    const rubber = mat(0x182329, .95);
+    const metal = mat(0xb8c4bd, .3, .65);
+    const grass = mat(0x5c9d61);
+    const trunkMat = mat(0x714b32);
+
+    function mesh(geometry, material, position = [0, 0, 0], scale = [1, 1, 1]) {
+      const m = new THREE.Mesh(geometry, material);
+      m.position.set(...position);
+      m.scale.set(...scale);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      return m;
+    }
+
+    function cylinderBetween(a, b, radius, material, radial = 12) {
+      const start = new THREE.Vector3(...a);
+      const end = new THREE.Vector3(...b);
+      const direction = end.clone().sub(start);
+      const result = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius, direction.length(), radial),
+        material
+      );
+      result.position.copy(start).add(end).multiplyScalar(.5);
+      result.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        direction.normalize()
+      );
+      result.castShadow = true;
+      result.receiveShadow = true;
+      return result;
+    }
+
+    function ellipsoid(material, position, scale) {
+      return mesh(new THREE.SphereGeometry(1, 28, 18), material, position, scale);
+    }
+
+    // Environment
+    const ground = mesh(
+      new THREE.PlaneGeometry(70, 70),
+      grass,
+      [0, -.035, 0]
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const path = mesh(
+      new THREE.PlaneGeometry(70, 4.3),
+      mat(0xd3b47d),
+      [0, .005, -.3]
+    );
+    path.rotation.x = -Math.PI / 2;
+    path.receiveShadow = true;
+    scene.add(path);
+
+    function makeTree(x, z, size = 1) {
+      const tree = new THREE.Group();
+      tree.position.set(x, 0, z);
+
+      tree.add(mesh(
+        new THREE.CylinderGeometry(.13 * size, .2 * size, 1.5 * size, 10),
+        trunkMat,
+        [0, .75 * size, 0]
+      ));
+
+      const crown = new THREE.Group();
+      crown.position.y = 1.55 * size;
+      crown.add(mesh(
+        new THREE.ConeGeometry(.75 * size, 1.5 * size, 10),
+        mat(0x3e8755),
+        [0, .48 * size, 0]
+      ));
+      crown.add(mesh(
+        new THREE.SphereGeometry(.62 * size, 16, 12),
+        mat(0x4e9c5d),
+        [-.3 * size, .8 * size, .03]
+      ));
+      crown.add(mesh(
+        new THREE.SphereGeometry(.55 * size, 16, 12),
+        mat(0x65aa61),
+        [.3 * size, .72 * size, -.06]
+      ));
+      tree.add(crown);
+      scene.add(tree);
+    }
+
+    makeTree(-5, -3, 1.25);
+    makeTree(5.8, -2.3, 1.05);
+    makeTree(-7, 2.5, .8);
+    makeTree(7.2, 3, .95);
+
+    function makeCloud(x, y, z, scale) {
+      const cloud = new THREE.Group();
+      cloud.position.set(x, y, z);
+      [
+        [-.7, 0, 0, .7],
+        [0, .15, 0, .9],
+        [.75, 0, 0, .6],
+        [.2, -.08, .25, .65]
+      ].forEach(([px, py, pz, s]) => {
+        cloud.add(ellipsoid(
+          mat(0xf5fbff, .95),
+          [px * scale, py * scale, pz * scale],
+          [s * scale, .38 * scale, .5 * scale]
+        ));
+      });
+      scene.add(cloud);
+    }
+
+    makeCloud(-4, 5.6, -4, 1.1);
+    makeCloud(4.5, 6.4, -5, .8);
+
+    // Bicycle
+    const bike = new THREE.Group();
+    scene.add(bike);
+
+    const wheelRadius = .68;
+    const wheelCenters = [
+      [-1.18, wheelRadius, 0],
+      [1.18, wheelRadius, 0]
+    ];
+
+    function createWheel() {
+      const wheel = new THREE.Group();
+
+      const tire = new THREE.Mesh(
+        new THREE.TorusGeometry(wheelRadius, .075, 12, 36),
+        rubber
+      );
+      tire.rotation.x = 0;
+      tire.castShadow = true;
+      tire.receiveShadow = true;
+      wheel.add(tire);
+
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(wheelRadius - .045, .018, 8, 36),
+        metal
+      );
+      wheel.add(rim);
+
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * Math.PI * 2;
+        const spoke = cylinderBetween(
+          [0, 0, 0],
+          [Math.cos(a) * (wheelRadius - .08), Math.sin(a) * (wheelRadius - .08), 0],
+          .009,
+          metal,
+          6
+        );
+        wheel.add(spoke);
+      }
+
+      wheel.add(mesh(
+        new THREE.CylinderGeometry(.075, .075, .26, 12),
+        metal,
+        [0, 0, 0]
+      ));
+      return wheel;
+    }
+
+    const rearWheel = createWheel();
+    rearWheel.position.set(...wheelCenters[0]);
+    bike.add(rearWheel);
+
+    const frontWheel = createWheel();
+    frontWheel.position.set(...wheelCenters[1]);
+    bike.add(frontWheel);
+
+    // Frame tubing
+    const rear = [-1.18, .68, 0];
+    const front = [1.18, .68, 0];
+    const crank = [0, .78, 0];
+    const seatPost = [-.45, 1.55, 0];
+    const headTop = [.72, 1.65, 0];
+    const headBottom = [.8, .98, 0];
+
+    [
+      [rear, crank], [crank, seatPost], [seatPost, rear],
+      [seatPost, headTop], [headTop, crank], [crank, headBottom],
+      [headBottom, front], [headTop, headBottom],
+      [rear, front]
+    ].forEach(([a, b]) => bike.add(cylinderBetween(a, b, .055, blue)));
+
+    bike.add(cylinderBetween(
+      [-.45, 1.55, .12],
+      [-.45, 1.83, .12],
+      .045,
+      metal
+    ));
+
+    bike.add(mesh(
+      new THREE.BoxGeometry(.42, .075, .18),
+      black,
+      [-.45, 1.86, .12]
+    ));
+
+    bike.add(cylinderBetween(
+      [.72, 1.64, 0],
+      [1.0, 1.86, 0],
+      .045,
+      metal
+    ));
+
+    bike.add(cylinderBetween(
+      [.97, 1.86, -.18],
+      [.97, 1.86, .18],
+      .045,
+      black
+    ));
+
+    // Crank and pedals
+    const crankGroup = new THREE.Group();
+    crankGroup.position.set(...crank);
+    bike.add(crankGroup);
+
+    crankGroup.add(mesh(
+      new THREE.CylinderGeometry(.08, .08, .28, 16),
+      metal,
+      [0, 0, 0]
+    ));
+    crankGroup.children[0].rotation.x = Math.PI / 2;
+
+    const armA = cylinderBetween([0, 0, 0], [.38, 0, .04], .035, metal);
+    const armB = cylinderBetween([0, 0, 0], [-.38, 0, -.04], .035, metal);
+    crankGroup.add(armA, armB);
+
+    crankGroup.add(mesh(
+      new THREE.BoxGeometry(.23, .055, .1),
+      black,
+      [.48, 0, .04]
+    ));
+    crankGroup.add(mesh(
+      new THREE.BoxGeometry(.23, .055, .1),
+      black,
+      [-.48, 0, -.04]
+    ));
+
+    // Pelican body
+    const bird = new THREE.Group();
+    bird.position.set(-.12, 0, .08);
+    bike.add(bird);
+
+    bird.add(ellipsoid(white, [-.03, 2.15, 0], [.7, .82, .46]));
+    bird.add(ellipsoid(feather, [-.58, 2.24, 0], [.5, .52, .4]));
+
+    // Neck and head
+    bird.add(ellipsoid(white, [.18, 2.7, 0], [.42, .6, .4]));
+    bird.add(ellipsoid(white, [.39, 3.12, 0], [.46, .43, .39]));
+
+    // Eye patches and eyes
+    bird.add(ellipsoid(darkFeather, [.63, 3.2, -.28], [.22, .2, .12]));
+    bird.add(ellipsoid(black, [.75, 3.24, -.35], [.065, .065, .04]));
+
+    // Bill
+    const bill = mesh(
+      new THREE.ConeGeometry(.28, 1.2, 4),
+      orange,
+      [1.0, 3.02, 0],
+      [1, .42, 1]
+    );
+    bill.rotation.z = -Math.PI / 2;
+    bird.add(bill);
+
+    bird.add(ellipsoid(yellow, [.72, 2.84, 0], [.48, .34, .31]));
+
+    // Wings
+    const wingNear = ellipsoid(
+      darkFeather,
+      [-.15, 2.25, -.43],
+      [.68, .25, .13]
+    );
+    wingNear.rotation.z = -.35;
+    bird.add(wingNear);
+
+    const wingFar = ellipsoid(
+      feather,
+      [-.2, 2.32, .35],
+      [.62, .22, .11]
+    );
+    wingFar.rotation.z = -.28;
+    bird.add(wingFar);
+
+    // Wing feather accents
+    for (let i = 0; i < 4; i++) {
+      const f = ellipsoid(
+        mat(0x536c78),
+        [-.38 - i * .13, 2.12 - i * .025, -.56],
+        [.3, .09, .055]
+      );
+      f.rotation.z = -.42;
+      bird.add(f);
+    }
+
+    // Tail
+    bird.add(ellipsoid(white, [-.72, 2.08, 0], [.42, .2, .3]));
+
+    // Legs and feet
+    const legA = new THREE.Mesh(new THREE.CylinderGeometry(.055, .07, 1, 10), orange);
+    const legB = new THREE.Mesh(new THREE.CylinderGeometry(.055, .07, 1, 10), orange);
+    const footA = mesh(new THREE.BoxGeometry(.32, .065, .13), orange);
+    const footB = mesh(new THREE.BoxGeometry(.32, .065, .13), orange);
+    bike.add(legA, legB, footA, footB);
+
+    const legRoots = [
+      new THREE.Vector3(-.22, 1.85, -.22),
+      new THREE.Vector3(.1, 1.82, .22)
+    ];
+
+    function placeLeg(leg, foot, root, target) {
+      const start = root.clone().add(bird.position);
+      const end = new THREE.Vector3(target.x, target.y, target.z);
+      const direction = end.clone().sub(start);
+
+      leg.position.copy(start).add(end).multiplyScalar(.5);
+      leg.scale.set(1, direction.length(), 1);
+      leg.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        direction.normalize()
+      );
+
+      foot.position.copy(end);
+      foot.rotation.z = Math.atan2(direction.y, direction.x) * .25;
+    }
+
+    // Decorative basket
+    const basket = new THREE.Group();
+    basket.position.set(.05, 1.23, .18);
+    basket.add(mesh(
+      new THREE.BoxGeometry(.42, .3, .36),
+      mat(0xb77942),
+      [0, 0, 0]
+    ));
+    basket.add(mesh(
+      new THREE.BoxGeometry(.48, .045, .42),
+      yellow,
+      [0, .18, 0]
+    ));
+    bike.add(basket);
+
+    // Animation
+    let paused = false;
+    let speed = 1;
+    let elapsed = 0;
+    let distance = 0;
+    let lastTime = performance.now();
+
+    const speedInput = document.querySelector("#speed");
+    const speedValue = document.querySelector("#speedValue");
+    const pauseButton = document.querySelector("#pause");
+
+    speedInput.addEventListener("input", () => {
+      speed = Number(speedInput.value);
+      speedValue.textContent = speed.toFixed(1);
+    });
+
+    pauseButton.addEventListener("click", () => {
+      paused = !paused;
+      pauseButton.textContent = paused ? "Resume" : "Pause";
+    });
+
+    document.querySelector("#reset").addEventListener("click", () => {
+      camera.position.set(5.3, 3.7, 7.8);
+      controls.target.set(0, 1.4, 0);
+      controls.update();
+    });
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min((now - lastTime) / 1000, .05);
+      lastTime = now;
+
+      if (!paused) {
+        elapsed += dt * speed;
+        const travelSpeed = 1.45 * speed;
+        const movement = travelSpeed * dt;
+        distance += movement;
+
+        bike.position.x += movement;
+        if (bike.position.x > 9) bike.position.x = -9;
+
+        const wheelSpin = movement / wheelRadius;
+        rearWheel.rotation.z -= wheelSpin;
+        frontWheel.rotation.z -= wheelSpin;
+
+        crankGroup.rotation.z -= movement / .32;
+
+        const bob = Math.sin(elapsed * 12) * .035 * Math.min(speed, 1);
+        bird.position.y = bob;
+
+        const angle = crankGroup.rotation.z;
+        const pedalOne = new THREE.Vector3(
+          crank.x + Math.cos(angle) * .38,
+          crank.y + Math.sin(angle) * .38,
+          .04
+        );
+        const pedalTwo = new THREE.Vector3(
+          crank.x + Math.cos(angle + Math.PI) * .38,
+          crank.y + Math.sin(angle + Math.PI) * .38,
+          -.04
+        );
+
+        placeLeg(legA, footA, legRoots[0], pedalOne);
+        placeLeg(legB, footB, legRoots[1], pedalTwo);
+
+        // Gentle head and wing response
+        bird.rotation.z = Math.sin(elapsed * 6) * .012;
+        wingNear.rotation.z = -.35 + Math.sin(elapsed * 10) * .025;
+        wingFar.rotation.z = -.28 - Math.sin(elapsed * 10) * .018;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate(performance.now());
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+  </script>
+</body>
+</html>

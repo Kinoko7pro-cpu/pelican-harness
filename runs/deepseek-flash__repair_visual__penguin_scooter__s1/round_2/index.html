@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Penguin on a Kick Scooter — three.js</title>
+<style>
+  :root { --ink: #0d2333; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #cfe4f2;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  canvas { display: block; }
+  #hud {
+    position: fixed; left: 18px; bottom: 18px; padding: 14px 18px 16px;
+    border-radius: 16px; color: var(--ink);
+    background: rgba(255,255,255,.55);
+    backdrop-filter: blur(10px) saturate(1.25);
+    -webkit-backdrop-filter: blur(10px) saturate(1.25);
+    border: 1px solid rgba(255,255,255,.8);
+    box-shadow: 0 10px 30px rgba(30,70,110,.18);
+    font-size: 13px; line-height: 1.55; user-select: none; pointer-events: none;
+    width: 248px;
+  }
+  #hud h1 {
+    margin: 0 0 7px; font-size: 12.5px; letter-spacing: .10em;
+    text-transform: uppercase; font-weight: 800;
+  }
+  #hud .keys { opacity: .82; }
+  kbd {
+    display: inline-block; padding: 1px 6px; margin-right: 2px; border-radius: 6px;
+    background: rgba(255,255,255,.9); border: 1px solid rgba(13,35,51,.18);
+    font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1.4;
+  }
+  .meter {
+    margin-top: 11px; height: 6px; border-radius: 99px;
+    background: rgba(13,35,51,.13); overflow: hidden;
+  }
+  #bar {
+    height: 100%; width: 30%; border-radius: 99px;
+    background: linear-gradient(90deg, #55b0e6, #1b6cb4);
+    transition: width .08s linear;
+  }
+</style>
+</head>
+<body>
+<div id="hud">
+  <h1>Penguin · Kick Scooter</h1>
+  <div class="keys">Drag to orbit · scroll to zoom</div>
+  <div class="keys"><kbd>W</kbd><kbd>↑</kbd> faster &nbsp;<kbd>S</kbd><kbd>↓</kbd> slower</div>
+  <div class="meter"><div id="bar"></div></div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ================================================================
+   1.  RENDERER / SCENE / CAMERA
+   ================================================================ */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const SKY_LOW = 0xdceaf6;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(SKY_LOW, 30, 118);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1200);
+camera.position.set(3.1, 2.25, 4.0);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.9, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.075;
+controls.minDistance = 2.6;
+controls.maxDistance = 5.6;          // kept inside the clear corridor
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.enablePan = false;
+controls.update();
+
+/* ================================================================
+   2.  SKY DOME (procedural gradient shader)
+   ================================================================ */
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  depthWrite: false,
+  uniforms: {
+    uTop:    { value: new THREE.Color(0x3d7cc2) },
+    uMid:    { value: new THREE.Color(0x9cc9e9) },
+    uBottom: { value: new THREE.Color(SKY_LOW) }
+  },
+  vertexShader: /* glsl */`
+    varying vec3 vDir;
+    void main() {
+      vDir = position;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: /* glsl */`
+    uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uBottom;
+    varying vec3 vDir;
+    void main() {
+      float h = normalize(vDir).y;
+      vec3 c = mix(uBottom, uMid, smoothstep(-0.04, 0.30, h));
+      c = mix(c, uTop, smoothstep(0.22, 0.88, h));
+      gl_FragColor = vec4(c, 1.0);
+    }`
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 18), skyMat);
+sky.frustumCulled = false;
+scene.add(sky);
+
+/* ================================================================
+   3.  LIGHTS
+   ================================================================ */
+scene.add(new THREE.HemisphereLight(0xcfe7ff, 0xf4f9ff, 1.55));
+
+const sun = new THREE.DirectionalLight(0xfff2df, 2.9);
+sun.position.set(8, 13, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 42;
+sun.shadow.camera.left = -8;
+sun.shadow.camera.right = 8;
+sun.shadow.camera.top = 8;
+sun.shadow.camera.bottom = -8;
+sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.025;
+sun.shadow.camera.updateProjectionMatrix();
+scene.add(sun);
+scene.add(sun.target);
+
+const fill = new THREE.DirectionalLight(0xb9d6ff, 0.75);
+fill.position.set(-7, 5, -7);
+scene.add(fill);
+
+/* ================================================================
+   4.  GROUND + TRACK
+   ================================================================ */
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(500, 500),
+  new THREE.MeshStandardMaterial({ color: 0xeff6fd, roughness: 0.92, metalness: 0.0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const track = new THREE.Mesh(
+  new THREE.PlaneGeometry(3.1, 500),
+  new THREE.MeshStandardMaterial({ color: 0xd6e8f7, roughness: 0.42, metalness: 0.08 })
+);
+track.rotation.x = -Math.PI / 2;
+track.position.y = 0.004;
+track.receiveShadow = true;
+scene.add(track);
+
+/* ================================================================
+   5.  SHARED MATERIALS
+   ================================================================ */
+const matTire     = new THREE.MeshStandardMaterial({ color: 0x282d35, roughness: 0.95 });
+const matRim      = new THREE.MeshStandardMaterial({ color: 0xd5dfe8, roughness: 0.35, metalness: 0.55 });
+const matMetal    = new THREE.MeshStandardMaterial({ color: 0xaebbc7, roughness: 0.28, metalness: 0.9 });
+const matDeck     = new THREE.MeshStandardMaterial({ color: 0x2d90b8, roughness: 0.38, metalness: 0.15 });
+const matGrip     = new THREE.MeshStandardMaterial({ color: 0x22282f, roughness: 0.95 });
+const matRubber   = new THREE.MeshStandardMaterial({ color: 0x1b2026, roughness: 0.9 });
+
+const matBody     = new THREE.MeshStandardMaterial({ color: 0x2c3547, roughness: 0.55, metalness: 0.03 });
+const matBelly    = new THREE.MeshStandardMaterial({ color: 0xf8fbff, roughness: 0.62 });
+const matBeak     = new THREE.MeshStandardMaterial({ color: 0xff9c36, roughness: 0.45 });
+const matFoot     = new THREE.MeshStandardMaterial({ color: 0xff9c36, roughness: 0.5 });
+const matEyeWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
+const matEyeDark  = new THREE.MeshStandardMaterial({ color: 0x0a0f16, roughness: 0.2 });
+const matScarf    = new THREE.MeshStandardMaterial({ color: 0xd93b46, roughness: 0.8 });
+
+const matPine     = new THREE.MeshStandardMaterial({ color: 0x2c6049, roughness: 0.9, flatShading: true });
+const matTrunk    = new THREE.MeshStandardMaterial({ color: 0x5c4132, roughness: 1.0 });
+const matSnow     = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
+const matRock     = new THREE.MeshStandardMaterial({ color: 0x9db4c9, roughness: 0.85, flatShading: true });
+
+/* ================================================================
+   6.  THE KICK SCOOTER
+   ================================================================ */
+const WHEEL_R  = 0.16;
+const FRONT_Z  = 0.50;
+const REAR_Z   = -0.62;
+const DECK_LEN = 0.78;
+const DECK_Z   = -0.06;                 // deck spans  -0.45 .. +0.33
+const DECK_TOP = 0.267;                 // grip-tape surface height
+
+const rig     = new THREE.Group();      // whole vehicle — animated lean/bob
+const scooter = new THREE.Group();
+rig.add(scooter);
+scene.add(rig);
+
+/* --- wheels ----------------------------------------------------- */
+function createWheel() {
+  const g = new THREE.Group();
+
+  const tireGeo = new THREE.TorusGeometry(WHEEL_R - 0.032, 0.032, 9, 26);
+  tireGeo.rotateY(Math.PI / 2);
+  const tire = new THREE.Mesh(tireGeo, matTire);
+  tire.castShadow = true;
+  g.add(tire);
+
+  const rimGeo = new THREE.TorusGeometry(0.098, 0.017, 7, 22);
+  rimGeo.rotateY(Math.PI / 2);
+  const rim = new THREE.Mesh(rimGeo, matRim);
+  rim.castShadow = true;
+  g.add(rim);
+
+  const hubGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.078, 12);
+  hubGeo.rotateZ(Math.PI / 2);
+  g.add(new THREE.Mesh(hubGeo, matMetal));
+
+  const spokeGeo = new THREE.BoxGeometry(0.026, 0.185, 0.019);
+  for (let i = 0; i < 4; i++) {
+    const s = new THREE.Mesh(spokeGeo, matRim);
+    s.rotation.x = (i * Math.PI) / 4;
+    g.add(s);
+  }
+  return g;
+}
+
+const wheelFront = createWheel();
+wheelFront.position.set(0, WHEEL_R, FRONT_Z);
+scooter.add(wheelFront);
+
+const wheelRear = createWheel();
+wheelRear.position.set(0, WHEEL_R, REAR_Z);
+scooter.add(wheelRear);
+
+/* --- deck ------------------------------------------------------- */
+const deck = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, DECK_LEN), matDeck);
+deck.position.set(0, 0.235, DECK_Z);
+deck.castShadow = true;
+deck.receiveShadow = true;
+scooter.add(deck);
+
+const griptape = new THREE.Mesh(new THREE.BoxGeometry(0.255, 0.008, DECK_LEN - 0.03), matGrip);
+griptape.position.set(0, 0.263, DECK_Z);
+scooter.add(griptape);
+
+/* --- front fork / stem / handlebar ------------------------------ */
+const stemBottom = new THREE.Vector3(0, 0.34, FRONT_Z + 0.005);
+const stemTop    = new THREE.Vector3(0, 0.98, 0.445);
+const stemVec    = stemTop.clone().sub(stemBottom);
+
+const stem = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.026, 0.036, stemVec.length(), 14),
+  matMetal
+);
+stem.position.copy(stemBottom).add(stemTop).multiplyScalar(0.5);
+stem.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), stemVec.clone().normalize());
+stem.castShadow = true;
+scooter.add(stem);
+
+// fork legs (sit outboard of the tyre so nothing intersects)
+[-1, 1].forEach(side => {
+  const a = new THREE.Vector3(side * 0.062, 0.35, FRONT_Z + 0.005);
+  const b = new THREE.Vector3(side * 0.058, WHEEL_R, FRONT_Z);
+  const v = b.clone().sub(a);
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, v.length(), 8), matMetal);
+  leg.position.copy(a).add(b).multiplyScalar(0.5);
+  leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize());
+  scooter.add(leg);
+});
+
+// crown block tying the stem to the fork legs
+const crown = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.05, 0.07), matMetal);
+crown.position.set(0, 0.345, FRONT_Z + 0.005);
+scooter.add(crown);
+
+// rear fender — hugs the back of the wheel only, clear of the deck
+const fenderGeo = new THREE.TorusGeometry(0.185, 0.026, 7, 18, Math.PI * 0.55);
+fenderGeo.rotateY(Math.PI / 2);
+const fender = new THREE.Mesh(fenderGeo, matDeck);
+fender.position.set(0, WHEEL_R, REAR_Z);
+fender.castShadow = true;
+scooter.add(fender);
+
+// handlebar
+const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.54, 12), matMetal);
+bar.rotation.z = Math.PI / 2;
+bar.position.copy(stemTop);
+bar.castShadow = true;
+scooter.add(bar);
+
+// grips + bell
+[-1, 1].forEach(side => {
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.13, 12), matRubber);
+  grip.rotation.z = Math.PI / 2;
+  grip.position.set(side * 0.20, stemTop.y, stemTop.z);
+  grip.castShadow = true;
+  scooter.add(grip);
+});
+
+const bell = new THREE.Mesh(new THREE.SphereGeometry(0.033, 12, 8), matMetal);
+bell.position.set(0.10, stemTop.y + 0.045, stemTop.z);
+scooter.add(bell);
+
+/* ================================================================
+   7.  THE PENGUIN
+   ================================================================ */
+const penguin = new THREE.Group();
+rig.add(penguin);
+
+const SPHERE = new THREE.SphereGeometry(1, 22, 16);
+
+/* --- body ------------------------------------------------------- */
+const body = new THREE.Mesh(SPHERE, matBody);
+body.scale.set(0.30, 0.36, 0.27);
+body.position.set(0, 0.90, 0);
+body.castShadow = true;
+penguin.add(body);
+
+const belly = new THREE.Mesh(SPHERE, matBelly);
+belly.scale.set(0.24, 0.342, 0.24);
+belly.position.set(0, 0.88, 0.055);
+belly.castShadow = true;
+penguin.add(belly);
+
+/* --- head ------------------------------------------------------- */
+const head = new THREE.Mesh(SPHERE, matBody);
+head.scale.setScalar(0.205);
+head.position.set(0, 1.36, 0.01);
+head.castShadow = true;
+penguin.add(head);
+
+const beakGeo = new THREE.ConeGeometry(0.072, 0.26, 7);
+beakGeo.rotateX(Math.PI / 2);
+const beak = new THREE.Mesh(beakGeo, matBeak);
+beak.position.set(0, 1.335, 0.19);
+beak.castShadow = true;
+penguin.add(beak);
+
+[-1, 1].forEach(side => {
+  const eye = new THREE.Mesh(SPHERE, matEyeWhite);
+  eye.scale.setScalar(0.055);
+  eye.position.set(side * 0.085, 1.42, 0.155);
+  penguin.add(eye);
+
+  const pupil = new THREE.Mesh(SPHERE, matEyeDark);
+  pupil.scale.setScalar(0.030);
+  pupil.position.set(side * 0.093, 1.42, 0.192);
+  penguin.add(pupil);
+});
+
+/* --- tail ------------------------------------------------------- */
+const tailGeo = new THREE.ConeGeometry(0.085, 0.22, 7);
+tailGeo.rotateX(-Math.PI / 2);
+const tail = new THREE.Mesh(tailGeo, matBody);
+tail.position.set(0, 0.68, -0.24);
+tail.rotation.x = -0.5;
+tail.castShadow = true;
+penguin.add(tail);
+
+/* --- scarf ------------------------------------------------------ */
+const scarfRing = new THREE.Mesh(new THREE.TorusGeometry(0.158, 0.045, 8, 22), matScarf);
+scarfRing.rotation.x = Math.PI / 2;
+scarfRing.position.set(0, 1.20, 0.005);
+scarfRing.castShadow = true;
+penguin.add(scarfRing);
+
+const scarfSegs = [];
+let scarfParent = new THREE.Group();
+scarfParent.position.set(0, 1.19, -0.155);
+penguin.add(scarfParent);
+for (let i = 0; i < 4; i++) {
+  const seg = new THREE.Group();
+  seg.position.z = i === 0 ? 0 : -0.125;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.022, 0.14), matScarf);
+  m.position.z = -0.07;
+  m.castShadow = true;
+  seg.add(m);
+  scarfParent.add(seg);
+  scarfParent = seg;
+  scarfSegs.push(seg);
+}
+
+/* --- flippers --------------------------------------------------- */
+const flipperGeo = new THREE.SphereGeometry(1, 16, 12);
+function makeFlipper() {
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(flipperGeo, matBody);
+  m.scale.set(0.055, 0.225, 0.105);
+  m.position.set(0, -0.20, 0);
+  m.castShadow = true;
+  g.add(m);
+  return g;
+}
+const flipperR = makeFlipper();
+const flipperL = makeFlipper();
+penguin.add(flipperR, flipperL);
+
+/* --- legs & feet ------------------------------------------------ */
+const hipR = new THREE.Vector3( 0.11, 0.58, 0.02);
+const hipL = new THREE.Vector3(-0.11, 0.58, 0.02);
+
+const legGeo = new THREE.CylinderGeometry(0.046, 0.038, 1, 10);
+const legR = new THREE.Mesh(legGeo, matBeak);
+const legL = new THREE.Mesh(legGeo, matBeak);
+legR.castShadow = legL.castShadow = true;
+penguin.add(legR, legL);
+
+const FOOT_H = 0.036;
+const footGeo = new THREE.SphereGeometry(1, 12, 9);
+function makeFoot() {
+  const f = new THREE.Mesh(footGeo, matFoot);
+  f.scale.set(0.082, FOOT_H, 0.135);
+  f.castShadow = true;
+  return f;
+}
+const footR = makeFoot();
+const footL = makeFoot();
+penguin.add(footR, footL);
+
+/* --- limb posing helper ----------------------------------------- */
+const UP    = new THREE.Vector3(0, 1, 0);
+const DOWN  = new THREE.Vector3(0, -1, 0);
+const _v = new THREE.Vector3();
+
+function placeLeg(mesh, hip, foot) {
+  _v.subVectors(foot, hip);
+  const len = _v.length();
+  mesh.position.copy(hip).addScaledVector(_v, 0.5);
+  mesh.scale.set(1, Math.max(len, 0.001), 1);
+  mesh.quaternion.setFromUnitVectors(UP, _v.normalize());
+}
+
+function aimFlipper(g, shoulder, target) {
+  g.position.copy(shoulder);
+  _v.subVectors(target, shoulder).normalize();
+  g.quaternion.setFromUnitVectors(DOWN, _v);
+}
+
+const shoulderR = new THREE.Vector3( 0.275, 1.06, 0.02);
+const shoulderL = new THREE.Vector3(-0.275, 1.06, 0.02);
+const gripR     = new THREE.Vector3( 0.20, 1.00, 0.445);
+const gripL     = new THREE.Vector3(-0.20, 1.00, 0.445);
+
+/* ================================================================
+   8.  ENVIRONMENT PROPS (procedurally generated + recycled)
+   ================================================================ */
+const scenery = [];   // large props — distance-culled near the camera
+const markers = [];   // thin track poles
+
+const geoTrunk = new THREE.CylinderGeometry(0.085, 0.13, 0.9, 7);
+const geoCone1 = new THREE.ConeGeometry(0.85, 1.55, 8);
+const geoCone2 = new THREE.ConeGeometry(0.62, 1.25, 8);
+const geoCone3 = new THREE.ConeGeometry(0.40, 0.95, 8);
+const geoCap   = new THREE.ConeGeometry(0.34, 0.52, 8);
+const geoRock  = new THREE.IcosahedronGeometry(1, 0);
+const geoMound = new THREE.SphereGeometry(1, 10, 7);
+
+function makePine() {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(geoTrunk, matTrunk);
+  trunk.position.y = 0.45;
+  g.add(trunk);
+
+  const tiers = [
+    { geo: geoCone1, y: 1.28, r: 0.30, h: 0.95 },
+    { geo: geoCone2, y: 2.10, r: 0.24, h: 0.85 },
+    { geo: geoCone3, y: 2.80, r: 0.18, h: 0.72 }
+  ];
+  tiers.forEach(t => {
+    const m = new THREE.Mesh(t.geo, matPine);
+    m.position.y = t.y;
+    g.add(m);
+    const cap = new THREE.Mesh(geoCap, matSnow);
+    cap.scale.set(t.r / 0.34, t.h / 0.52, t.r / 0.34);
+    cap.position.y = t.y + t.h * 0.30;
+    g.add(cap);
+  });
+  return g;
+}
+
+function makeRock() {
+  const g = new THREE.Group();
+  const r = new THREE.Mesh(geoRock, matRock);
+  const s = 0.30 + Math.random() * 0.55;
+  r.scale.set(s, s * 0.62, s * (0.8 + Math.random() * 0.4));
+  r.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+  g.add(r);
+
+  const cap = new THREE.Mesh(geoMound, matSnow);
+  cap.scale.set(s * 0.85, s * 0.30, s * 0.75);
+  cap.position.y = s * 0.34;
+  g.add(cap);
+  return g;
+}
+
+function makeMound() {
+  const m = new THREE.Mesh(geoMound, matSnow);
+  const s = 0.55 + Math.random() * 1.1;
+  m.scale.set(s, s * 0.34, s * 0.82);
+  return m;
+}
+
+const CLEAR_X = 4.7;   // nothing large may enter this lateral corridor
+
+function scatterProps() {
+  for (let i = 0; i < 64; i++) {
+    const r = Math.random();
+    let obj;
+    if (r < 0.46)      obj = makePine();
+    else if (r < 0.76) obj = makeRock();
+    else               obj = makeMound();
+
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const dist = CLEAR_X + Math.pow(Math.random(), 1.55) * 26;
+    obj.position.set(side * dist, 0, -72 + Math.random() * 152);
+    obj.rotation.y = Math.random() * Math.PI * 2;
+    obj.scale.multiplyScalar(0.62 + Math.random() * 0.70);
+    obj.traverse(o => {
+      if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+    });
+    scene.add(obj);
+    scenery.push(obj);
+  }
+}
+scatterProps();
+
+/* --- track marker poles (great speed cue) ----------------------- */
+const poleGeo = new THREE.CylinderGeometry(0.045, 0.055, 0.62, 8);
+const knobGeo = new THREE.SphereGeometry(0.062, 10, 8);
+const matPole = new THREE.MeshStandardMaterial({ color: 0x5f7488, roughness: 0.85 });
+const matKnob = new THREE.MeshStandardMaterial({ color: 0xff6a3d, roughness: 0.5 });
+
+const POLE_SPACING = 8;
+for (let i = 0; i < 19; i++) {
+  [-1, 1].forEach(side => {
+    const g = new THREE.Group();
+    const pole = new THREE.Mesh(poleGeo, matPole);
+    pole.position.y = 0.31;
+    pole.castShadow = true;
+    g.add(pole);
+    const knob = new THREE.Mesh(knobGeo, matKnob);
+    knob.position.y = 0.65;
+    knob.castShadow = true;
+    g.add(knob);
+    g.position.set(side * 1.95, 0, -72 + i * POLE_SPACING);
+    scene.add(g);
+    markers.push(g);
+  });
+}
+
+/* ================================================================
+   9.  SNOWFALL (procedural point sprites via shader)
+   ================================================================ */
+const SNOW_COUNT = 1400;
+const snowPos   = new Float32Array(SNOW_COUNT * 3);
+const snowSize  = new Float32Array(SNOW_COUNT);
+const snowFall  = new Float32Array(SNOW_COUNT);
+const snowDrift = new Float32Array(SNOW_COUNT);
+
+for (let i = 0; i < SNOW_COUNT; i++) {
+  snowPos[i * 3 + 0] = (Math.random() - 0.5) * 48;
+  snowPos[i * 3 + 1] = Math.random() * 22;
+  snowPos[i * 3 + 2] = (Math.random() - 0.5) * 60;
+  snowSize[i]  = 1.4 + Math.random() * 2.6;
+  snowFall[i]  = 0.7 + Math.random() * 1.5;
+  snowDrift[i] = (Math.random() - 0.5) * 0.5;
+}
+
+const snowGeo = new THREE.BufferGeometry();
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+snowGeo.setAttribute('aSize', new THREE.BufferAttribute(snowSize, 1));
+
+const snowMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  uniforms: { uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) } },
+  vertexShader: /* glsl */`
+    attribute float aSize;
+    uniform float uPixelRatio;
+    varying float vAlpha;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = aSize * uPixelRatio * (150.0 / max(-mv.z, 0.001));
+      vAlpha = clamp(1.0 - (-mv.z) / 60.0, 0.0, 1.0);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    varying float vAlpha;
+    void main() {
+      vec2 c = gl_PointCoord - 0.5;
+      float d = length(c);
+      float a = smoothstep(0.5, 0.06, d);
+      if (a < 0.01) discard;
+      gl_FragColor = vec4(1.0, 1.0, 1.0, a * 0.85 * vAlpha);
+    }`
+});
+
+const snow = new THREE.Points(snowGeo, snowMat);
+snow.frustumCulled = false;
+scene.add(snow);
+
+/* ================================================================
+   10. INPUT
+   ================================================================ */
+const MINS = 1.0;
+const MAXS = 6.0;
+let targetSpeed = 2.3;
+
+const held = new Set();
+addEventListener('keydown', e => {
+  held.add(e.code);
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+});
+addEventListener('keyup', e => held.delete(e.code));
+addEventListener('blur', () => held.clear());
+
+const bar_el = document.getElementById('bar');
+
+/* ================================================================
+   11. ANIMATION STATE
+   ================================================================ */
+const clock = new THREE.Clock();
+
+let speed     = 2.3;      // current forward speed (units / sec)
+let wheelSpin = 0;
+let kickPhase = 0;        // 0..1 through the push cycle
+let contactFrac = 0.4;
+
+const KICK_DIST     = 0.50;   // how far the planted foot travels
+const KICK_AIR_TIME = 0.34;
+const KICK_X        = -0.245; // pushing foot track, outboard of the deck
+const KICK_Z0       = 0.13;   // where the foot lands
+
+const _gripR = new THREE.Vector3();
+const _gripL = new THREE.Vector3();
+const _standFoot = new THREE.Vector3();
+const _kickFoot  = new THREE.Vector3();
+
+/* ================================================================
+   12. MAIN LOOP
+   ================================================================ */
+function animate() {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t  = clock.elapsedTime;
+
+  /* ---- throttle ---- */
+  if (held.has('KeyW') || held.has('ArrowUp'))   targetSpeed = Math.min(MAXS, targetSpeed + dt * 2.6);
+  if (held.has('KeyS') || held.has('ArrowDown')) targetSpeed = Math.max(MINS, targetSpeed - dt * 2.6);
+  speed += (targetSpeed - speed) * Math.min(1, dt * 3.0);
+  const spd = Math.max(speed, 0.25);
+
+  bar_el.style.width = (((speed - MINS) / (MAXS - MINS)) * 100).toFixed(1) + '%';
+
+  /* ---- push / kick cycle timing ---------------------------------
+     Contact duration is derived from the world speed so the planted
+     foot travels backwards exactly at ground speed (no skating).     */
+  const contactTime = KICK_DIST / spd;
+  const cycleTime   = contactTime + KICK_AIR_TIME;
+  contactFrac = contactTime / cycleTime;
+  kickPhase = (kickPhase + dt / cycleTime) % 1;
+
+  const pushing = kickPhase < contactFrac;
+  const pushU   = pushing ? kickPhase / contactFrac
+                          : (kickPhase - contactFrac) / (1 - contactFrac);
+
+  /* ---- wheels ---------------------------------------------------- */
+  wheelSpin += (spd * dt) / WHEEL_R;
+  wheelFront.rotation.x = wheelSpin;
+  wheelRear.rotation.x  = wheelSpin;
+
+  /* ---- world scroll ---------------------------------------------- */
+  const dz = spd * dt;
+  for (let i = 0; i < scenery.length; i++) {
+    const o = scenery[i];
+    o.position.z -= dz;
+    if (o.position.z < -74) o.position.z += 152;
+  }
+  for (let i = 0; i < markers.length; i++) {
+    const o = markers[i];
+    o.position.z -= dz;
+    if (o.position.z < -74) o.position.z += 152;
+  }
+
+  /* ---- snow ------------------------------------------------------ */
+  const sp = snowGeo.attributes.position.array;
+  const snowShift = dz * 0.9;
+  for (let i = 0; i < SNOW_COUNT; i++) {
+    const i3 = i * 3;
+    sp[i3 + 1] -= snowFall[i] * dt;
+    sp[i3 + 0] += snowDrift[i] * dt + Math.sin(t * 1.3 + i) * 0.002;
+    sp[i3 + 2] -= snowShift;
+
+    if (sp[i3 + 1] < 0)   sp[i3 + 1] += 22;
+    if (sp[i3 + 2] < -30) sp[i3 + 2] += 60;
+    if (sp[i3 + 2] > 30)  sp[i3 + 2] -= 60;
+    if (sp[i3 + 0] < -24) sp[i3 + 0] += 48;
+    if (sp[i3 + 0] > 24)  sp[i3 + 0] -= 48;
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+
+  /* ---- body bob / rig lean --------------------------------------- */
+  const cycleAngle = kickPhase * Math.PI * 2;
+  const bobY = Math.sin(cycleAngle) * 0.017;
+
+  penguin.position.y = bobY;
+  penguin.position.x = Math.sin(cycleAngle) * 0.012;
+
+  rig.rotation.z = Math.sin(cycleAngle + 0.6) * 0.022;
+  rig.rotation.x = 0.015 + Math.sin(cycleAngle * 0.5) * 0.006;
+  rig.rotation.y = Math.sin(t * 0.72) * 0.045;
+
+  /* ---- feet targets ---------------------------------------------- */
+  const penY = penguin.position.y;
+
+  // planted foot rests flat on the grip tape
+  _standFoot.set(0.095, DECK_TOP + FOOT_H - penY, -0.06);
+
+  // pushing foot: sole touches y = 0 while pushing, arcs forward in the air
+  let fz, fy;
+  if (pushing) {
+    fz = KICK_Z0 - KICK_DIST * pushU;
+    fy = FOOT_H - penY;
+  } else {
+    const e = pushU * pushU * (3 - 2 * pushU);        // smooth swing back
+    fz = (KICK_Z0 - KICK_DIST) + KICK_DIST * e;
+    fy = (FOOT_H - penY) + Math.sin(pushU * Math.PI) * 0.30;
+  }
+  _kickFoot.set(KICK_X, fy, fz);
+
+  footR.position.copy(_standFoot);
+  footR.rotation.set(0, 0.12, 0);
+
+  footL.position.copy(_kickFoot);
+  footL.rotation.x = Math.sin((pushing ? 0 : pushU) * Math.PI) * 0.30;
+
+  placeLeg(legR, hipR, _standFoot);
+  placeLeg(legL, hipL, _kickFoot);
+
+  /* ---- flippers hold the handlebar --------------------------------
+     Targets are expressed in penguin-local space, so the bob offset
+     is subtracted to keep the tips locked on the grips.               */
+  _gripR.set(gripR.x, gripR.y - penY, gripR.z);
+  _gripL.set(gripL.x, gripL.y - penY, gripL.z);
+
+  aimFlipper(flipperR, shoulderR, _gripR);
+  aimFlipper(flipperL, shoulderL, _gripL);
+
+  /* ---- scarf trail ------------------------------------------------ */
+  for (let i = 0; i < scarfSegs.length; i++) {
+    const s = scarfSegs[i];
+    s.rotation.y = Math.sin(t * 6.0 - i * 0.95) * 0.17;
+    s.rotation.x = -0.07 + Math.sin(t * 4.4 - i * 0.85) * 0.13;
+  }
+
+  /* ---- camera / render --------------------------------------------- */
+  controls.update();
+
+  // keep the orbit clear: hide any big prop that comes near the camera
+  const cx = camera.position.x, cz = camera.position.z;
+  for (let i = 0; i < scenery.length; i++) {
+    const o = scenery[i];
+    const dx = o.position.x - cx;
+    const dzz = o.position.z - cz;
+    o.visible = (dx * dx + dzz * dzz) > 16.0;
+  }
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+/* ================================================================
+   13. RESIZE
+   ================================================================ */
+addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  snowMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
+});
+</script>
+</body>
+</html>

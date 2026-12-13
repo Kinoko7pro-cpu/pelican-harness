@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>A1 Repair Showcase — Round 1 vs Final Round</title>
+  <style>
+    body { margin: 0; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; background: #f8fafc; color: #0f172a; }
+    h1 { margin: 0 0 18px; font-size: 20px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 18px; }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .col { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; background: #f8fafc; }
+    .sub { font-size: 12.5px; margin-bottom: 8px; color: #334155; }
+    img { width: 100%; border-radius: 6px; display: block; background: #0f172a; }
+    .empty { height: 220px; display: flex; align-items: center; justify-content: center; background: #1e293b; color: #cbd5e1; border-radius: 6px; font-size: 13px; }
+    .fb { font-size: 12px; color: #475569; margin: 8px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>A1 迭代修复前后对比画廊（Round 1 vs. Final Round）</h1>
+  
+            <article class="card">
+              <div class="card-head">
+                <strong>deepseek-flash__independent_b3__pelican__s1</strong>
+                <span>Model: <code>deepseek-flash</code> · Condition: <code>independent_b3</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>7.67 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__independent_b3__pelican__s1/round_1/shots/contact_sheet.png" alt="deepseek-flash__independent_b3__pelican__s1 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 1 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__independent_b3__pelican__s1/round_1/shots/contact_sheet.png" alt="deepseek-flash__independent_b3__pelican__s1 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>deepseek-flash__independent_b3__pelican__s2</strong>
+                <span>Model: <code>deepseek-flash</code> · Condition: <code>independent_b3</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>7.00 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__independent_b3__pelican__s2/round_1/shots/contact_sheet.png" alt="deepseek-flash__independent_b3__pelican__s2 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 1 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__independent_b3__pelican__s2/round_1/shots/contact_sheet.png" alt="deepseek-flash__independent_b3__pelican__s2 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>deepseek-flash__repair_err_only__pelican__s1</strong>
+                <span>Model: <code>deepseek-flash</code> · Condition: <code>repair_err_only</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>8.00 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_err_only__pelican__s1/round_1/shots/contact_sheet.png" alt="deepseek-flash__repair_err_only__pelican__s1 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_err_only__pelican__s1/round_3/shots/contact_sheet.png" alt="deepseek-flash__repair_err_only__pelican__s1 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>deepseek-flash__repair_err_only__pelican__s2</strong>
+                <span>Model: <code>deepseek-flash</code> · Condition: <code>repair_err_only</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>0.00 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_err_only__pelican__s2/round_1/shots/contact_sheet.png" alt="deepseek-flash__repair_err_only__pelican__s2 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>False</b> · Interact: <b>0%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_err_only__pelican__s2/round_3/shots/contact_sheet.png" alt="deepseek-flash__repair_err_only__pelican__s2 Final" />
+                  <p class="fb">Static checks passed. Launch failed (errors=0, canvas_found=False, non_blank=False). Warning: scene appears static (frame_diff_mean=0.0). Interaction 0/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>deepseek-flash__repair_visual__bear_tricycle__s1</strong>
+                <span>Model: <code>deepseek-flash</code> · Condition: <code>repair_visual</code> · Task: <code>heldout_bear_tricycle</code> · Final Blind Score: <b>6.00 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>75%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_visual__bear_tricycle__s1/round_1/shots/contact_sheet.png" alt="deepseek-flash__repair_visual__bear_tricycle__s1 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 3/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_visual__bear_tricycle__s1/round_3/shots/contact_sheet.png" alt="deepseek-flash__repair_visual__bear_tricycle__s1 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>deepseek-flash__repair_visual__pelican__s1</strong>
+                <span>Model: <code>deepseek-flash</code> · Condition: <code>repair_visual</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>6.33 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_visual__pelican__s1/round_1/shots/contact_sheet.png" alt="deepseek-flash__repair_visual__pelican__s1 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_visual__pelican__s1/round_3/shots/contact_sheet.png" alt="deepseek-flash__repair_visual__pelican__s1 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>deepseek-flash__repair_visual__pelican__s2</strong>
+                <span>Model: <code>deepseek-flash</code> · Condition: <code>repair_visual</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>7.00 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_visual__pelican__s2/round_1/shots/contact_sheet.png" alt="deepseek-flash__repair_visual__pelican__s2 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_visual__pelican__s2/round_3/shots/contact_sheet.png" alt="deepseek-flash__repair_visual__pelican__s2 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>deepseek-flash__repair_visual__penguin_scooter__s1</strong>
+                <span>Model: <code>deepseek-flash</code> · Condition: <code>repair_visual</code> · Task: <code>heldout_penguin_scooter</code> · Final Blind Score: <b>4.67 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_visual__penguin_scooter__s1/round_1/shots/contact_sheet.png" alt="deepseek-flash__repair_visual__penguin_scooter__s1 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/deepseek-flash__repair_visual__penguin_scooter__s1/round_3/shots/contact_sheet.png" alt="deepseek-flash__repair_visual__penguin_scooter__s1 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>gpt-6.1-terra__independent_b3__pelican__s1</strong>
+                <span>Model: <code>gpt-6.1-terra</code> · Condition: <code>independent_b3</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>3.67 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>False</b> · Interact: <b>0%</b> · Errors: <b>1</b></div>
+                  <img src="../../runs/gpt-6.1-terra__independent_b3__pelican__s1/round_1/shots/contact_sheet.png" alt="gpt-6.1-terra__independent_b3__pelican__s1 R1" />
+                  <p class="fb">Static checks passed. Launch failed (errors=1, canvas_found=False, non_blank=True). Warning: scene appears static (frame_diff_mean=0.0). Interaction 0/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__independent_b3__pelican__s1/round_3/shots/contact_sheet.png" alt="gpt-6.1-terra__independent_b3__pelican__s1 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>gpt-6.1-terra__independent_b3__pelican__s2</strong>
+                <span>Model: <code>gpt-6.1-terra</code> · Condition: <code>independent_b3</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>3.00 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__independent_b3__pelican__s2/round_1/shots/contact_sheet.png" alt="gpt-6.1-terra__independent_b3__pelican__s2 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 1 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__independent_b3__pelican__s2/round_1/shots/contact_sheet.png" alt="gpt-6.1-terra__independent_b3__pelican__s2 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>gpt-6.1-terra__repair_err_only__pelican__s1</strong>
+                <span>Model: <code>gpt-6.1-terra</code> · Condition: <code>repair_err_only</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>5.33 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_err_only__pelican__s1/round_1/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_err_only__pelican__s1 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_err_only__pelican__s1/round_3/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_err_only__pelican__s1 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>gpt-6.1-terra__repair_err_only__pelican__s2</strong>
+                <span>Model: <code>gpt-6.1-terra</code> · Condition: <code>repair_err_only</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>1.33 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>False</b> · Interact: <b>0%</b> · Errors: <b>1</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_err_only__pelican__s2/round_1/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_err_only__pelican__s2 R1" />
+                  <p class="fb">Static checks passed. Launch failed (errors=1, canvas_found=False, non_blank=True). Warning: scene appears static (frame_diff_mean=0.0). Interaction 0/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>75%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_err_only__pelican__s2/round_3/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_err_only__pelican__s2 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 3/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>gpt-6.1-terra__repair_visual__bear_tricycle__s1</strong>
+                <span>Model: <code>gpt-6.1-terra</code> · Condition: <code>repair_visual</code> · Task: <code>heldout_bear_tricycle</code> · Final Blind Score: <b>6.00 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>False</b> · Interact: <b>0%</b> · Errors: <b>1</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_visual__bear_tricycle__s1/round_1/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_visual__bear_tricycle__s1 R1" />
+                  <p class="fb">Static checks passed. Launch failed (errors=1, canvas_found=False, non_blank=True). Warning: scene appears static (frame_diff_mean=0.0). Interaction 0/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_visual__bear_tricycle__s1/round_3/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_visual__bear_tricycle__s1 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>gpt-6.1-terra__repair_visual__pelican__s1</strong>
+                <span>Model: <code>gpt-6.1-terra</code> · Condition: <code>repair_visual</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>3.67 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>0%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_visual__pelican__s1/round_1/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_visual__pelican__s1 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 0/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>25%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_visual__pelican__s1/round_3/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_visual__pelican__s1 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 1/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>gpt-6.1-terra__repair_visual__pelican__s2</strong>
+                <span>Model: <code>gpt-6.1-terra</code> · Condition: <code>repair_visual</code> · Task: <code>main_pelican</code> · Final Blind Score: <b>2.67 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_visual__pelican__s2/round_1/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_visual__pelican__s2 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_visual__pelican__s2/round_3/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_visual__pelican__s2 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+
+            <article class="card">
+              <div class="card-head">
+                <strong>gpt-6.1-terra__repair_visual__penguin_scooter__s1</strong>
+                <span>Model: <code>gpt-6.1-terra</code> · Condition: <code>repair_visual</code> · Task: <code>heldout_penguin_scooter</code> · Final Blind Score: <b>5.00 / 8</b></span>
+              </div>
+              <div class="grid">
+                <div class="col">
+                  <div class="sub">Round 1 (Initial) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_visual__penguin_scooter__s1/round_1/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_visual__penguin_scooter__s1 R1" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+                <div class="col">
+                  <div class="sub">Round 3 (Final) — Launch: <b>True</b> · Interact: <b>100%</b> · Errors: <b>0</b></div>
+                  <img src="../../runs/gpt-6.1-terra__repair_visual__penguin_scooter__s1/round_3/shots/contact_sheet.png" alt="gpt-6.1-terra__repair_visual__penguin_scooter__s1 Final" />
+                  <p class="fb">Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed.</p>
+                </div>
+              </div>
+            </article>
+            
+</body>
+</html>

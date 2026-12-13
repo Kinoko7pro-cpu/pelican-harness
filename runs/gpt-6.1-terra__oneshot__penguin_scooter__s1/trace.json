@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "gpt-6.1-terra__oneshot__penguin_scooter__s1",
+  "model": "gpt-6.1-terra",
+  "condition": "oneshot",
+  "task_id": "heldout_penguin_scooter",
+  "seed": 1,
+  "budget_calls": 1,
+  "rounds": [
+    {
+      "round_idx": 1,
+      "prompt_tokens": 107,
+      "completion_tokens": 6299,
+      "total_tokens": 6406,
+      "api_latency_sec": 199.06379158399977,
+      "estimated_cost_usd": 0.031602,
+      "html_path": "round_1/index.html",
+      "eval_path": "round_1/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 0.75
+    }
+  ],
+  "summary": {
+    "total_calls": 1,
+    "total_tokens": 6406,
+    "total_cost_usd": 0.031602,
+    "total_wall_clock_sec": 223.00911929199992,
+    "final_round": 1,
+    "final_launch_success": true,
+    "final_interaction_rate": 0.75
+  }
+}

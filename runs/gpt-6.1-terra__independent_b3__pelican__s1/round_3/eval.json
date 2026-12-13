@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "html_path": "runs/gpt-6.1-terra__independent_b3__pelican__s1/round_3/index.html",
+  "evaluated_at": "2026-12-12T11:03:31Z",
+  "static_checks": {
+    "has_svg": false,
+    "has_canvas_2d_in_user_code": false,
+    "has_external_3d_model": false,
+    "external_urls": [
+      "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    ],
+    "passed": true
+  },
+  "runtime": {
+    "launch_success": true,
+    "console_errors": [],
+    "page_errors": [],
+    "network_errors": [],
+    "canvas_found": true,
+    "canvas_size": [
+      1280,
+      720
+    ],
+    "non_blank_canvas": true,
+    "pixel_std": 33.1,
+    "is_animating": true,
+    "frame_diff_mean": 0.83,
+    "wall_clock_sec": 11.34
+  },
+  "interaction": {
+    "noise_baseline_diff": 0.0,
+    "threshold_used": 1.5,
+    "trials_total": 4,
+    "trials_passed": 4,
+    "success_rate": 1.0,
+    "details": [
+      {
+        "action": "drag_right",
+        "diff": 11.86,
+        "camera_delta_ok": true,
+        "passed": true
+      },
+      {
+        "action": "drag_left",
+        "diff": 15.82,
+        "camera_delta_ok": true,
+        "passed": true
+      },
+      {
+        "action": "drag_up",
+        "diff": 13.85,
+        "camera_delta_ok": true,
+        "passed": true
+      },
+      {
+        "action": "wheel_zoom",
+        "diff": 12.09,
+        "camera_delta_ok": true,
+        "passed": true
+      }
+    ]
+  },
+  "screenshots": {
+    "phase_0": "shots/phase_0.png",
+    "phase_90": "shots/phase_90.png",
+    "phase_180": "shots/phase_180.png",
+    "phase_270": "shots/phase_270.png",
+    "view_side": "shots/view_side.png",
+    "view_front": "shots/view_front.png",
+    "contact_sheet": "shots/contact_sheet.png"
+  },
+  "feedback_summary": "Static checks passed. Launch succeeded with 0 errors. Interaction 4/4 passed."
+}

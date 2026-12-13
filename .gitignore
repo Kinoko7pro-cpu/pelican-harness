@@ -15,5 +15,5 @@ venv/
 .vscode/
 .idea/
 
-# Blind evaluation mapping (keep secret until all raters finish scoring!)
-analysis/blind_mapping.json
+# Regenerable blind pack images (recreate deterministically via prepare_blind --seed 42)
+analysis/blind_pack/

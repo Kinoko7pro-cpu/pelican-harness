@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "html_path": "runs/gpt-6.1-terra__independent_b3__pelican__s2/round_2/index.html",
+  "evaluated_at": "2026-12-12T11:10:41Z",
+  "static_checks": {
+    "has_svg": false,
+    "has_canvas_2d_in_user_code": false,
+    "has_external_3d_model": false,
+    "external_urls": [
+      "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
+      "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/controls/OrbitControls.js"
+    ],
+    "passed": true
+  },
+  "runtime": {
+    "launch_success": false,
+    "console_errors": [],
+    "page_errors": [
+      "Failed to resolve module specifier \"three\". Relative references must start with either \"/\", \"./\", or \"../\"."
+    ],
+    "network_errors": [],
+    "canvas_found": false,
+    "canvas_size": [
+      0,
+      0
+    ],
+    "non_blank_canvas": true,
+    "pixel_std": 30.12,
+    "is_animating": false,
+    "frame_diff_mean": 0.0,
+    "wall_clock_sec": 2.65
+  },
+  "interaction": {
+    "noise_baseline_diff": 0.0,
+    "threshold_used": 1.5,
+    "trials_total": 4,
+    "trials_passed": 0,
+    "success_rate": 0.0,
+    "details": [
+      {
+        "action": "drag_right",
+        "diff": 0.0,
+        "camera_delta_ok": false,
+        "passed": false
+      },
+      {
+        "action": "drag_left",
+        "diff": 0.0,
+        "camera_delta_ok": false,
+        "passed": false
+      },
+      {
+        "action": "drag_up",
+        "diff": 0.0,
+        "camera_delta_ok": false,
+        "passed": false
+      },
+      {
+        "action": "wheel_zoom",
+        "diff": 0.0,
+        "camera_delta_ok": false,
+        "passed": false
+      }
+    ]
+  },
+  "screenshots": {
+    "phase_0": "shots/phase_0.png",
+    "phase_90": "shots/phase_90.png",
+    "phase_180": "shots/phase_180.png",
+    "phase_270": "shots/phase_270.png",
+    "view_side": "shots/view_side.png",
+    "view_front": "shots/view_front.png",
+    "contact_sheet": "shots/contact_sheet.png"
+  },
+  "feedback_summary": "Static checks passed. Launch failed (errors=1, canvas_found=False, non_blank=True). Warning: scene appears static (frame_diff_mean=0.0). Interaction 0/4 passed."
+}

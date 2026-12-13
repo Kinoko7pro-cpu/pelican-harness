@@ -1,0 +1,601 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penguin Kick Scooter</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      overflow: hidden;
+      background: #9ed8ef;
+    }
+
+    #ui {
+      position: fixed;
+      z-index: 10;
+      top: 18px;
+      left: 18px;
+      width: 245px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 16px;
+      background: rgba(12, 28, 45, .72);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 16px 40px rgba(0,0,0,.2);
+    }
+
+    h1 {
+      margin: 0 0 5px;
+      font-size: 20px;
+      letter-spacing: -.03em;
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: #b8d5e4;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      margin: 10px 0 5px;
+      font-size: 12px;
+      color: #d7edf7;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #6ee7d0;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 9px;
+      border: 0;
+      border-radius: 9px;
+      color: #09202e;
+      background: #6ee7d0;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    #hint {
+      position: fixed;
+      z-index: 5;
+      right: 18px;
+      bottom: 16px;
+      padding: 9px 13px;
+      border-radius: 99px;
+      color: #e4f7ff;
+      background: rgba(12, 28, 45, .55);
+      font-size: 12px;
+      backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <h1>Penguin Express</h1>
+    <p>A procedural three-dimensional kick scooter ride.</p>
+
+    <label>
+      <span>Speed</span>
+      <span id="speedValue">4.0</span>
+    </label>
+    <input id="speed" type="range" min="0" max="8" step=".1" value="4">
+
+    <label>
+      <span>Animation rate</span>
+      <span id="rateValue">1.0×</span>
+    </label>
+    <input id="rate" type="range" min=".25" max="2" step=".05" value="1">
+
+    <button id="pause">Pause</button>
+  </div>
+
+  <div id="hint">Drag to orbit · scroll to zoom · Space to pause</div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9ed8ef);
+    scene.fog = new THREE.Fog(0x9ed8ef, 35, 115);
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      innerWidth / innerHeight,
+      .1,
+      250
+    );
+    camera.position.set(7, 4.8, 8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.2, 0);
+    controls.maxPolarAngle = Math.PI * .47;
+    controls.minDistance = 4;
+    controls.maxDistance = 18;
+
+    scene.add(new THREE.HemisphereLight(0xdaf5ff, 0x47705f, 2.2));
+
+    const sun = new THREE.DirectionalLight(0xfff3d4, 3.2);
+    sun.position.set(-12, 18, 9);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -35;
+    sun.shadow.camera.right = 35;
+    sun.shadow.camera.top = 25;
+    sun.shadow.camera.bottom = -15;
+    scene.add(sun);
+
+    const mat = (color, roughness = .8, metalness = 0) =>
+      new THREE.MeshStandardMaterial({ color, roughness, metalness });
+
+    const black = mat(0x101b25);
+    const darkBlue = mat(0x152c42);
+    const white = mat(0xf5f1df);
+    const orange = mat(0xf28e38);
+    const teal = mat(0x20b7aa, .45, .15);
+    const silver = mat(0xabbcc2, .32, .65);
+    const rubber = mat(0x202a31);
+    const yellow = mat(0xffd451);
+    const green = mat(0x5a9b6e);
+    const trunkMat = mat(0x765541);
+
+    function mesh(geometry, material, parent = scene) {
+      const m = new THREE.Mesh(geometry, material);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
+
+    function cylinderBetween(a, b, radius, material, parent) {
+      const direction = new THREE.Vector3().subVectors(b, a);
+      const length = direction.length();
+      const object = mesh(
+        new THREE.CylinderGeometry(radius, radius * .94, length, 12),
+        material,
+        parent
+      );
+      object.position.copy(a).add(b).multiplyScalar(.5);
+      object.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        direction.normalize()
+      );
+      return object;
+    }
+
+    // Environment
+    mesh(
+      new THREE.PlaneGeometry(220, 220),
+      mat(0x8cc477),
+      scene
+    ).rotation.x = -Math.PI / 2;
+
+    const road = mesh(
+      new THREE.PlaneGeometry(220, 5.2),
+      mat(0x526d76),
+      scene
+    );
+    road.rotation.x = -Math.PI / 2;
+    road.position.y = .012;
+
+    for (let x = -100; x < 110; x += 5) {
+      const stripe = mesh(
+        new THREE.BoxGeometry(2.4, .025, .09),
+        yellow,
+        scene
+      );
+      stripe.position.set(x, .04, 0);
+    }
+
+    function makeTree(x, z, scale) {
+      const tree = new THREE.Group();
+      tree.position.set(x, 0, z);
+      tree.scale.setScalar(scale);
+      scene.add(tree);
+
+      mesh(new THREE.CylinderGeometry(.12, .19, 1.9, 9), trunkMat, tree)
+        .position.y = .95;
+
+      const crown = mesh(new THREE.SphereGeometry(.85, 14, 10), green, tree);
+      crown.position.y = 2.05;
+      crown.scale.set(1, 1.18, 1);
+
+      const crown2 = mesh(new THREE.SphereGeometry(.57, 12, 9), green, tree);
+      crown2.position.set(.45, 2.35, .05);
+    }
+
+    for (let x = -90; x < 110; x += 12) {
+      makeTree(x + Math.sin(x) * 2, -5.2, .8 + (x % 3) * .08);
+      if (x % 24 === 0) makeTree(x + 4, 5.8, .7);
+    }
+
+    // Main animated ride group
+    const ride = new THREE.Group();
+    scene.add(ride);
+
+    // Scooter deck
+    const deck = mesh(
+      new THREE.BoxGeometry(2.35, .16, .48),
+      teal,
+      ride
+    );
+    deck.position.set(0, .67, 0);
+    deck.rotation.z = -.025;
+    deck.castShadow = true;
+
+    // Deck underside
+    const underside = mesh(
+      new THREE.BoxGeometry(2.2, .12, .38),
+      darkBlue,
+      ride
+    );
+    underside.position.set(0, .56, 0);
+
+    // Wheels
+    const wheelRadius = .32;
+    const wheels = [];
+
+    function makeWheel(x) {
+      const group = new THREE.Group();
+      group.position.set(x, .32, 0);
+      ride.add(group);
+
+      const tire = mesh(
+        new THREE.TorusGeometry(.25, .075, 12, 24),
+        rubber,
+        group
+      );
+      tire.rotation.x = Math.PI / 2;
+
+      const hub = mesh(
+        new THREE.CylinderGeometry(.105, .105, .13, 16),
+        silver,
+        group
+      );
+      hub.rotation.x = Math.PI / 2;
+
+      const axle = mesh(
+        new THREE.CylinderGeometry(.035, .035, .62, 10),
+        silver,
+        group
+      );
+      axle.rotation.x = Math.PI / 2;
+
+      wheels.push(group);
+    }
+
+    makeWheel(-.9);
+    makeWheel(.92);
+
+    // Handlebar stem and bar
+    const stemBottom = new THREE.Vector3(.78, .73, 0);
+    const stemTop = new THREE.Vector3(.94, 1.92, 0);
+    cylinderBetween(stemBottom, stemTop, .055, silver, ride);
+
+    const handlebar = mesh(
+      new THREE.CylinderGeometry(.055, .055, .78, 12),
+      silver,
+      ride
+    );
+    handlebar.rotation.z = Math.PI / 2;
+    handlebar.position.set(.94, 1.92, 0);
+
+    for (const z of [-.39, .39]) {
+      const grip = mesh(
+        new THREE.CylinderGeometry(.075, .075, .18, 12),
+        rubber,
+        ride
+      );
+      grip.rotation.z = Math.PI / 2;
+      grip.position.set(.94, 1.92, z);
+    }
+
+    // Penguin group
+    const penguin = new THREE.Group();
+    penguin.position.set(-.02, 0, .03);
+    ride.add(penguin);
+
+    const body = mesh(
+      new THREE.SphereGeometry(1, 24, 18),
+      black,
+      penguin
+    );
+    body.position.set(-.12, 1.58, 0);
+    body.scale.set(.62, .88, .48);
+
+    const belly = mesh(
+      new THREE.SphereGeometry(1, 24, 18),
+      white,
+      penguin
+    );
+    belly.position.set(-.23, 1.55, -.39);
+    belly.scale.set(.43, .66, .12);
+
+    const head = mesh(
+      new THREE.SphereGeometry(.53, 24, 18),
+      black,
+      penguin
+    );
+    head.position.set(-.11, 2.43, 0);
+    head.scale.set(1, .95, .9);
+
+    const eyeL = mesh(new THREE.SphereGeometry(.07, 12, 8), white, penguin);
+    eyeL.position.set(-.31, 2.53, -.41);
+    const eyeR = mesh(new THREE.SphereGeometry(.07, 12, 8), white, penguin);
+    eyeR.position.set(.09, 2.53, -.41);
+
+    const pupilL = mesh(new THREE.SphereGeometry(.034, 10, 8), black, penguin);
+    pupilL.position.set(-.32, 2.53, -.47);
+    const pupilR = mesh(new THREE.SphereGeometry(.034, 10, 8), black, penguin);
+    pupilR.position.set(.10, 2.53, -.47);
+
+    const beak = mesh(
+      new THREE.ConeGeometry(.14, .32, 4),
+      orange,
+      penguin
+    );
+    beak.rotation.z = -Math.PI / 2;
+    beak.position.set(-.12, 2.38, -.55);
+
+    // Wings
+    const wingL = mesh(
+      new THREE.SphereGeometry(1, 16, 12),
+      black,
+      penguin
+    );
+    wingL.position.set(-.62, 1.65, -.05);
+    wingL.scale.set(.18, .62, .28);
+    wingL.rotation.z = -.25;
+
+    const wingR = mesh(
+      new THREE.SphereGeometry(1, 16, 12),
+      black,
+      penguin
+    );
+    wingR.position.set(.38, 1.65, .05);
+    wingR.scale.set(.18, .62, .28);
+    wingR.rotation.z = .3;
+
+    // Legs and feet are updated procedurally each frame
+    const legGroup = new THREE.Group();
+    penguin.add(legGroup);
+
+    const leftThigh = cylinderBetween(
+      new THREE.Vector3(), new THREE.Vector3(0, 1, 0),
+      .105, orange, legGroup
+    );
+    const leftShin = cylinderBetween(
+      new THREE.Vector3(), new THREE.Vector3(0, 1, 0),
+      .09, orange, legGroup
+    );
+    const rightThigh = cylinderBetween(
+      new THREE.Vector3(), new THREE.Vector3(0, 1, 0),
+      .105, orange, legGroup
+    );
+    const rightShin = cylinderBetween(
+      new THREE.Vector3(), new THREE.Vector3(0, 1, 0),
+      .09, orange, legGroup
+    );
+
+    function makeFoot(parent) {
+      const foot = mesh(
+        new THREE.SphereGeometry(1, 16, 10),
+        orange,
+        parent
+      );
+      foot.scale.set(.34, .10, .17);
+      return foot;
+    }
+
+    const leftFoot = makeFoot(legGroup);
+    const rightFoot = makeFoot(legGroup);
+
+    // Arms reaching toward the handlebar
+    const armL = cylinderBetween(
+      new THREE.Vector3(), new THREE.Vector3(0, 1, 0),
+      .075, black, penguin
+    );
+    const armR = cylinderBetween(
+      new THREE.Vector3(), new THREE.Vector3(0, 1, 0),
+      .075, black, penguin
+    );
+
+    let speed = 4;
+    let rate = 1;
+    let paused = false;
+    let cycle = 0;
+    let distance = 0;
+
+    const speedInput = document.querySelector("#speed");
+    const rateInput = document.querySelector("#rate");
+    const speedValue = document.querySelector("#speedValue");
+    const rateValue = document.querySelector("#rateValue");
+    const pauseButton = document.querySelector("#pause");
+
+    speedInput.oninput = () => {
+      speed = Number(speedInput.value);
+      speedValue.textContent = speed.toFixed(1);
+    };
+
+    rateInput.oninput = () => {
+      rate = Number(rateInput.value);
+      rateValue.textContent = rate.toFixed(2) + "×";
+    };
+
+    function setPaused(value) {
+      paused = value;
+      pauseButton.textContent = paused ? "Resume" : "Pause";
+    }
+
+    pauseButton.onclick = () => setPaused(!paused);
+
+    addEventListener("keydown", e => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        setPaused(!paused);
+      }
+      if (e.code === "ArrowUp") {
+        speed = Math.min(8, speed + .3);
+        speedInput.value = speed;
+        speedValue.textContent = speed.toFixed(1);
+      }
+      if (e.code === "ArrowDown") {
+        speed = Math.max(0, speed - .3);
+        speedInput.value = speed;
+        speedValue.textContent = speed.toFixed(1);
+      }
+    });
+
+    function updateLimb(thigh, shin, foot, hip, knee, toe) {
+      cylinderBetween(
+        new THREE.Vector3(), new THREE.Vector3(0, 1, 0), .1, orange, legGroup
+      );
+      thigh.position.copy(hip).add(knee).multiplyScalar(.5);
+      thigh.scale.y = hip.distanceTo(knee) / thigh.geometry.parameters.height;
+      thigh.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3().subVectors(knee, hip).normalize()
+      );
+
+      shin.position.copy(knee).add(toe).multiplyScalar(.5);
+      shin.scale.y = knee.distanceTo(toe) / shin.geometry.parameters.height;
+      shin.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3().subVectors(toe, knee).normalize()
+      );
+
+      foot.position.copy(toe);
+      foot.rotation.z = -.08;
+    }
+
+    function animatePenguin(t) {
+      // 0-.55: pushing backward against the ground
+      // .55-1: leg recovery, lifted forward
+      const phase = t % 1;
+      let pushX, pushY, kneeX, kneeY;
+
+      if (phase < .55) {
+        const q = phase / .55;
+        pushX = THREE.MathUtils.lerp(.12, -.92, q);
+        pushY = .11;
+        kneeX = THREE.MathUtils.lerp(.02, -.40, q);
+        kneeY = THREE.MathUtils.lerp(.88, .66, q);
+      } else {
+        const q = (phase - .55) / .45;
+        pushX = THREE.MathUtils.lerp(-.92, .16, q);
+        pushY = .16 + Math.sin(q * Math.PI) * .43;
+        kneeX = THREE.MathUtils.lerp(-.40, .04, q);
+        kneeY = THREE.MathUtils.lerp(.66, .88, q);
+      }
+
+      const hipPush = new THREE.Vector3(.13, 1.18, -.02);
+      const kneePush = new THREE.Vector3(kneeX, kneeY, -.04);
+      const toePush = new THREE.Vector3(pushX, pushY, -.03);
+
+      const hipStand = new THREE.Vector3(-.13, 1.18, .02);
+      const kneeStand = new THREE.Vector3(-.17, .88, .03);
+      const toeStand = new THREE.Vector3(-.16, .77, .03);
+
+      updateLimb(leftThigh, leftShin, leftFoot, hipPush, kneePush, toePush);
+      updateLimb(rightThigh, rightShin, rightFoot, hipStand, kneeStand, toeStand);
+
+      const bob = Math.sin(phase * Math.PI * 2) * .035;
+      penguin.position.y = bob;
+      penguin.rotation.z = Math.sin(phase * Math.PI * 2) * .035;
+
+      wingL.rotation.z = -.25 - Math.sin(phase * Math.PI * 2) * .08;
+      wingR.rotation.z = .3 + Math.sin(phase * Math.PI * 2) * .08;
+
+      const shoulderL = new THREE.Vector3(-.42, 1.85, -.12);
+      const shoulderR = new THREE.Vector3(.30, 1.85, .12);
+      const handL = new THREE.Vector3(.80, 1.82, -.34);
+      const handR = new THREE.Vector3(.80, 1.82, .34);
+
+      armL.position.copy(shoulderL).add(handL).multiplyScalar(.5);
+      armL.scale.y = shoulderL.distanceTo(handL) / armL.geometry.parameters.height;
+      armL.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3().subVectors(handL, shoulderL).normalize()
+      );
+
+      armR.position.copy(shoulderR).add(handR).multiplyScalar(.5);
+      armR.scale.y = shoulderR.distanceTo(handR) / armR.geometry.parameters.height;
+      armR.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3().subVectors(handR, shoulderR).normalize()
+      );
+    }
+
+    const clock = new THREE.Clock();
+
+    function render() {
+      requestAnimationFrame(render);
+      const dt = Math.min(clock.getDelta(), .04);
+
+      if (!paused) {
+        distance += speed * dt;
+        cycle += dt * (1.2 + speed * .16) * rate;
+
+        ride.position.x += speed * dt;
+
+        // Keep the procedural course effectively endless.
+        if (ride.position.x > 75) ride.position.x = -75;
+
+        for (const wheel of wheels) {
+          wheel.rotation.z -= speed * dt / wheelRadius;
+        }
+      }
+
+      animatePenguin(cycle);
+
+      // Follow the scooter gently while preserving orbit interaction.
+      const desiredTarget = new THREE.Vector3(ride.position.x, 1.25, 0);
+      controls.target.lerp(desiredTarget, .055);
+      controls.update();
+
+      renderer.render(scene, camera);
+    }
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    render();
+  </script>
+</body>
+</html>
+```

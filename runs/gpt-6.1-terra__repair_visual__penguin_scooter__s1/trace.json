@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "gpt-6.1-terra__repair_visual__penguin_scooter__s1",
+  "model": "gpt-6.1-terra",
+  "condition": "repair_visual",
+  "task_id": "heldout_penguin_scooter",
+  "seed": 1,
+  "budget_calls": 3,
+  "rounds": [
+    {
+      "round_idx": 1,
+      "prompt_tokens": 107,
+      "completion_tokens": 5838,
+      "total_tokens": 5945,
+      "api_latency_sec": 180.5549068749997,
+      "estimated_cost_usd": 0.029297,
+      "html_path": "round_1/index.html",
+      "eval_path": "round_1/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    },
+    {
+      "round_idx": 2,
+      "prompt_tokens": 5937,
+      "completion_tokens": 5604,
+      "total_tokens": 11541,
+      "api_latency_sec": 164.99593862499933,
+      "estimated_cost_usd": 0.033957,
+      "html_path": "round_2/index.html",
+      "eval_path": "round_2/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    },
+    {
+      "round_idx": 3,
+      "prompt_tokens": 5710,
+      "completion_tokens": 4792,
+      "total_tokens": 10502,
+      "api_latency_sec": 185.54617466699983,
+      "estimated_cost_usd": 0.0245628,
+      "html_path": "round_3/index.html",
+      "eval_path": "round_3/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    }
+  ],
+  "summary": {
+    "total_calls": 3,
+    "total_tokens": 27988,
+    "total_cost_usd": 0.0878168,
+    "total_wall_clock_sec": 604.2975388329996,
+    "final_round": 3,
+    "final_launch_success": true,
+    "final_interaction_rate": 1.0
+  }
+}

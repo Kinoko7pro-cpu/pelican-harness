@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "gpt-6.1-terra__repair_err_only__pelican__s1",
+  "model": "gpt-6.1-terra",
+  "condition": "repair_err_only",
+  "task_id": "main_pelican",
+  "seed": 1,
+  "budget_calls": 3,
+  "rounds": [
+    {
+      "round_idx": 1,
+      "prompt_tokens": 103,
+      "completion_tokens": 5726,
+      "total_tokens": 5829,
+      "api_latency_sec": 178.26745100000016,
+      "estimated_cost_usd": 0.028733,
+      "html_path": "round_1/index.html",
+      "eval_path": "round_1/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    },
+    {
+      "round_idx": 2,
+      "prompt_tokens": 4832,
+      "completion_tokens": 6126,
+      "total_tokens": 10958,
+      "api_latency_sec": 166.5754972499999,
+      "estimated_cost_usd": 0.035462,
+      "html_path": "round_2/index.html",
+      "eval_path": "round_2/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    },
+    {
+      "round_idx": 3,
+      "prompt_tokens": 5541,
+      "completion_tokens": 5233,
+      "total_tokens": 10774,
+      "api_latency_sec": 141.59796624999944,
+      "estimated_cost_usd": 0.031706,
+      "html_path": "round_3/index.html",
+      "eval_path": "round_3/eval.json",
+      "launch_success": true,
+      "interaction_success_rate": 1.0
+    }
+  ],
+  "summary": {
+    "total_calls": 3,
+    "total_tokens": 27561,
+    "total_cost_usd": 0.095901,
+    "total_wall_clock_sec": 561.031853083,
+    "final_round": 3,
+    "final_launch_success": true,
+    "final_interaction_rate": 1.0
+  }
+}

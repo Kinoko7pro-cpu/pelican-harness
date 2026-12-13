@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "gpt-6.1-terra__oneshot__bear_tricycle__s1",
+  "model": "gpt-6.1-terra",
+  "condition": "oneshot",
+  "task_id": "heldout_bear_tricycle",
+  "seed": 1,
+  "budget_calls": 1,
+  "rounds": [
+    {
+      "round_idx": 1,
+      "prompt_tokens": 104,
+      "completion_tokens": 5402,
+      "total_tokens": 5506,
+      "api_latency_sec": 185.41736570800003,
+      "estimated_cost_usd": 0.027114,
+      "html_path": "round_1/index.html",
+      "eval_path": "round_1/eval.json",
+      "launch_success": false,
+      "interaction_success_rate": 0.0
+    }
+  ],
+  "summary": {
+    "total_calls": 1,
+    "total_tokens": 5506,
+    "total_cost_usd": 0.027114,
+    "total_wall_clock_sec": 190.98029716700057,
+    "final_round": 1,
+    "final_launch_success": false,
+    "final_interaction_rate": 0.0
+  }
+}

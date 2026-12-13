@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "deepseek-flash__oneshot__penguin_scooter__s1",
+  "model": "deepseek-flash",
+  "condition": "oneshot",
+  "task_id": "heldout_penguin_scooter",
+  "seed": 1,
+  "budget_calls": 1,
+  "rounds": [
+    {
+      "round_idx": 1,
+      "prompt_tokens": 135,
+      "completion_tokens": 65536,
+      "total_tokens": 65671,
+      "api_latency_sec": 224.203302599999,
+      "estimated_cost_usd": 0.0786837,
+      "html_path": "round_1/index.html",
+      "eval_path": "round_1/eval.json",
+      "launch_success": false,
+      "interaction_success_rate": 0.0
+    }
+  ],
+  "summary": {
+    "total_calls": 1,
+    "total_tokens": 65671,
+    "total_cost_usd": 0.0786837,
+    "total_wall_clock_sec": 418.5005180999942,
+    "final_round": 1,
+    "final_launch_success": false,
+    "final_interaction_rate": 0.0
+  }
+}

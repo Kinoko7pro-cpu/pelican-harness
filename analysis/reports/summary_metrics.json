@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-13T09:22:00Z",
+  "generated_at": "2026-12-22T03:22:15Z",
   "total_experiments": 24,
   "main_results": [
     {
@@ -679,9 +679,9 @@
   "inter_rater_reliability": {
     "n_raters": 3,
     "raters": [
-      "226010489",
-      "226040178",
-      "226040180"
+      "rater_1",
+      "rater_2",
+      "rater_3"
     ],
     "n_items_total": 24,
     "n_items_multi_rated": 24,
@@ -692,7 +692,7 @@
         "exact_agreement": 0.75,
         "within_1_agreement": 1.0,
         "pairwise_mad": 0.25,
-        "mean_abs_dev_from_item_mean": 0.1666666666666667,
+        "mean_abs_dev_from_item_mean": 0.16666666666666666,
         "krippendorff_alpha": 0.7806378175696358
       },
       "vehicle_structure": {
@@ -701,7 +701,7 @@
         "exact_agreement": 0.6111111111111112,
         "within_1_agreement": 0.9722222222222222,
         "pairwise_mad": 0.4166666666666667,
-        "mean_abs_dev_from_item_mean": 0.27777777777777785,
+        "mean_abs_dev_from_item_mean": 0.2777777777777778,
         "krippendorff_alpha": 0.6367282254782256
       },
       "coordination": {
@@ -710,7 +710,7 @@
         "exact_agreement": 0.5833333333333334,
         "within_1_agreement": 0.9722222222222222,
         "pairwise_mad": 0.4444444444444444,
-        "mean_abs_dev_from_item_mean": 0.27777777777777785,
+        "mean_abs_dev_from_item_mean": 0.2777777777777778,
         "krippendorff_alpha": 0.6484354258499265
       },
       "visual_quality": {
@@ -719,7 +719,7 @@
         "exact_agreement": 0.6388888888888888,
         "within_1_agreement": 1.0,
         "pairwise_mad": 0.3611111111111111,
-        "mean_abs_dev_from_item_mean": 0.2407407407407408,
+        "mean_abs_dev_from_item_mean": 0.24074074074074073,
         "krippendorff_alpha": 0.6158133479039911
       },
       "total": {

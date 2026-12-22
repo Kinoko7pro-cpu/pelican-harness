@@ -1,6 +1,6 @@
 # A1 Pelican-on-a-Bicycle 3D Harness — Experimental Summary Report
 
-- Generated at: `2026-12-13 09:22 UTC`
+- Generated at: `2026-12-22 03:22 UTC`
 - Total experiment runs analyzed: `24`
 
 ## 1. Main Task Results (`main_pelican`)
@@ -54,7 +54,7 @@
 
 ## 4. Inter-Rater Reliability (Human Blind Rubric)
 
-- Raters (`3`): `226010489`, `226040178`, `226040180`
+- Raters (`3`): `rater_1`, `rater_2`, `rater_3`
 - Multi-rated blind items: `24` / `24`
 
 | Dimension | Pairs | Exact Agree | Within-1 Agree | Pairwise MAD | Item-Mean MAD | Krippendorff's α (ordinal) |

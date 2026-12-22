@@ -1,0 +1,25 @@
+blind_id,rater_id,recognizability,vehicle_structure,coordination,visual_quality,notes
+BLIND_001,rater_1,0,0,0,0,render/launch failed
+BLIND_002,rater_1,0,0,0,0,render/launch failed
+BLIND_003,rater_1,1,2,2,1,
+BLIND_004,rater_1,2,2,2,1,
+BLIND_005,rater_1,1,1,0,1,
+BLIND_006,rater_1,2,2,2,2,
+BLIND_007,rater_1,1,0,0,0,
+BLIND_008,rater_1,1,2,2,1,
+BLIND_009,rater_1,0,0,0,0,render/launch failed
+BLIND_010,rater_1,1,0,0,0,
+BLIND_011,rater_1,2,2,2,2,
+BLIND_012,rater_1,1,2,0,1,
+BLIND_013,rater_1,1,1,1,1,
+BLIND_014,rater_1,2,2,2,2,
+BLIND_015,rater_1,2,2,2,1,
+BLIND_016,rater_1,2,1,1,1,
+BLIND_017,rater_1,1,1,0,1,
+BLIND_018,rater_1,2,2,2,2,
+BLIND_019,rater_1,1,0,0,0,
+BLIND_020,rater_1,0,0,0,0,render/launch failed
+BLIND_021,rater_1,1,2,1,1,
+BLIND_022,rater_1,2,2,2,2,
+BLIND_023,rater_1,2,2,2,2,
+BLIND_024,rater_1,2,2,1,2,
